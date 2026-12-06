@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elgenmark Bone Age Calculator</title>
+<style>
+  :root {
+    --bg: #000; --card: #111214; --ink: #f2f2f2; --muted: #9aa3ad;
+    --line: #2c2f34; --accent: #3b82f6; --accent-ink: #fff; --sel: #1a2433;
+    --warn: #f5a524; --ok: #4ade80; --field: #1a1c20;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 16px 24px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  header span { color: var(--muted); font-size: .9rem; }
+  main { max-width: 1100px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; justify-content: space-between; padding: 9px 10px; border-radius: 6px; cursor: pointer; color: var(--muted); }
+  .steps li.done { color: var(--ink); }
+  .steps li.active { background: var(--sel); color: var(--accent); font-weight: 600; }
+  .steps li.locked { cursor: default; opacity: .5; }
+  .steps .val { font-variant-numeric: tabular-nums; }
+  .total { border-top: 1px solid var(--line); margin-top: 10px; padding: 10px 10px 0; display: flex; justify-content: space-between; font-weight: 600; }
+  h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: .92rem; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  input[type=date], input[type=number] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-right: 1px solid var(--line); background: var(--field); color: var(--ink); padding: 8px 18px; font: inherit; cursor: pointer; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); }
+  .joint { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .joint img { max-height: 320px; max-width: 280px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #e6e6e6; }
+  .picker { flex: 1; min-width: 260px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+  .grid button { padding: 10px 0; font: inherit; font-variant-numeric: tabular-nums; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 6px; cursor: pointer; }
+  .grid button:hover { border-color: var(--accent); }
+  .grid button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .nav { display: flex; justify-content: space-between; margin-top: 22px; gap: 10px; }
+  .btn { font: inherit; padding: 9px 18px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { margin-top: 10px; font-size: .9rem; color: var(--warn); min-height: 1.2em; }
+  textarea { width: 100%; min-height: 470px; font: 14px/1.45 Consolas, "Courier New", monospace; padding: 12px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; background: var(--field); color: var(--ink); }
+  .summary { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: .9rem; }
+  .pill b { display: block; font-size: 1.05rem; }
+  .pill.ok b { color: var(--ok); } .pill.warn b { color: var(--warn); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Elgenmark Bone Age Calculator</h1>
+  <span>Ossification center count, ages 1–60 months (Elgenmark, Acta Paediat. 33:1, 1946)</span>
+</header>
+
+<main>
+  <aside class="card">
+    <ul class="steps" id="steps"></ul>
+    <div class="total"><span>Total centers</span><span id="totalVal">–</span></div>
+  </aside>
+
+  <section class="card" id="panel"></section>
+</main>
+
+<script>
+// ---- Data from elgenmark_ossification_centers.csv ----
+const TABLE = [
+  ["M","1",1,1,4.8,1.9],["M","2",2,2,5.7,2.0],["M","3",3,3,6.5,2.0],["M","4",4,4,8.9,2.8],
+  ["M","5",5,5,9.8,2.4],["M","6",6,6,11.2,2.4],["M","7",7,7,12.5,2.9],["M","8",8,8,13.0,1.7],
+  ["M","9",9,9,13.6,2.7],["M","10",10,10,15.2,3.5],["M","11",11,11,15.8,3.2],["M","12",12,12,16.5,4.9],
+  ["M","13-15",13,15,19.9,6.3],["M","16-18",16,18,23.5,8.4],["M","19-21",19,21,25.5,8.4],
+  ["M","22-24",22,24,32.3,9.2],["M","25-27",25,27,36.8,5.5],["M","28-30",28,30,39.8,8.4],
+  ["M","31-33",31,33,44.1,4.8],["M","34-36",34,36,48.5,5.8],["M","37-42",37,42,49.5,6.9],
+  ["M","43-48",43,48,56.6,4.9],["M","49-54",49,54,59.3,5.5],["M","55-60",55,60,61.8,3.5],
+  ["F","1",1,1,4.7,1.9],["F","2",2,2,6.2,2.3],["F","3",3,3,7.6,2.5],["F","4",4,4,8.5,2.8],
+  ["F","5",5,5,10.4,2.0],["F","6",6,6,11.5,1.7],["F","7",7,7,12.9,1.4],["F","8",8,8,14.6,3.5],
+  ["F","9",9,9,16.3,2.4],["F","10",10,10,18.1,4.4],["F","11",11,11,22.7,6.9],["F","12",12,12,25.1,8.7],
+  ["F","13-15",13,15,28.6,9.2],["F","16-18",16,18,32.9,8.8],["F","19-21",19,21,41.3,8.6],
+  ["F","22-24",22,24,47.2,7.1],["F","25-27",25,27,50.8,4.8],["F","28-30",28,30,53.2,6.5],
+  ["F","31-33",31,33,55.8,4.8],["F","34-36",34,36,60.5,3.0],["F","37-42",37,42,59.5,4.5],
+  ["F","43-48",43,48,61.4,6.6],["F","49-54",49,54,63.5,2.2],["F","55-60",55,60,64.2,2.3]
+].map(([sex,label,min,max,mean,sd]) => ({sex,label,min,max,mean,sd}));
+
+const JOINTS = [
+  {key:"hand",     name:"Hand",     max:28, img:"hand.jpg"},
+  {key:"foot",     name:"Foot",     max:26, img:"foot.jpg"},
+  {key:"knee",     name:"Knee",     max:4,  img:"knee.jpg"},
+  {key:"hip",      name:"Hip",      max:2,  img:"hip.jpg"},
+  {key:"elbow",    name:"Elbow",    max:2,  img:"elbow.jpg"},
+  {key:"shoulder", name:"Shoulder", max:3,  img:"shoulder.jpg"},
+];
+
+// ---- State ----
+const today = new Date(); today.setHours(0,0,0,0);
+const state = { dob: null, sex: null, counts: {}, step: 0 }; // step 0 = patient, 1..6 joints, 7 = report
+const REPORT_STEP = JOINTS.length + 1;
+
+// ---- Helpers ----
+const fmtDate = d => `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`;
+function parseISO(s) { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+function ageMonths(dob, ref) {          // completed months
+  let m = (ref.getFullYear()-dob.getFullYear())*12 + (ref.getMonth()-dob.getMonth());
+  if (ref.getDate() < dob.getDate()) m--;
+  return m;
+}
+function ageText(months) {
+  if (months < 12) return `${months} month${months===1?"":"s"}`;
+  const y = Math.floor(months/12), r = months%12;
+  return `${months} months (${y} year${y===1?"":"s"}${r ? `, ${r} month${r===1?"":"s"}` : ""})`;
+}
+const rowsFor = sex => TABLE.filter(r => r.sex === sex);
+function rowForAge(sex, m) {
+  const rows = rowsFor(sex);
+  if (m < 1) return rows[0];
+  return rows.find(r => m >= r.min && m <= r.max) || null;
+}
+function boneAgeRow(sex, total) {       // age group whose mean is closest to the observed count
+  let best = null;
+  for (const r of rowsFor(sex)) if (!best || Math.abs(r.mean-total) < Math.abs(best.mean-total)) best = r;
+  return best;
+}
+const total = () => JOINTS.reduce((s,j) => s + (state.counts[j.key] ?? 0), 0);
+const allCounted = () => JOINTS.every(j => state.counts[j.key] !== undefined);
+const patientDone = () => state.dob && state.sex;
+
+function canGo(step) {
+  if (step === 0) return true;
+  if (!patientDone()) return false;
+  if (step <= JOINTS.length) return JOINTS.slice(0, step-1).every(j => state.counts[j.key] !== undefined);
+  return allCounted();
+}
+
+// ---- Sidebar ----
+function renderSteps() {
+  const items = [{label:"Patient", val: patientDone() ? `${state.sex} · ${ageMonths(state.dob,today)} mo` : ""}]
+    .concat(JOINTS.map(j => ({label:j.name, val: state.counts[j.key] !== undefined ? `${state.counts[j.key]} / ${j.max}` : ""})))
+    .concat([{label:"Report", val:""}]);
+  const ul = document.getElementById("steps"); ul.innerHTML = "";
+  items.forEach((it,i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span>${it.label}</span><span class="val">${it.val}</span>`;
+    if (i === state.step) li.classList.add("active");
+    if (it.val) li.classList.add("done");
+    if (!canGo(i)) li.classList.add("locked");
+    li.onclick = () => { if (canGo(i)) go(i); };
+    ul.appendChild(li);
+  });
+  document.getElementById("totalVal").textContent = Object.keys(state.counts).length ? total() : "–";
+}
+
+function go(step) { state.step = step; render(); }
+function render() {
+  renderSteps();
+  if (state.step === 0) renderPatient();
+  else if (state.step <= JOINTS.length) renderJoint(JOINTS[state.step-1]);
+  else renderReport();
+}
+
+// ---- Step 0: patient ----
+function renderPatient() {
+  const p = document.getElementById("panel");
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  p.innerHTML = `
+    <h2>Patient</h2>
+    <p class="sub">Study date is taken as today: <b>${fmtDate(today)}</b></p>
+    <label for="dob">Date of birth</label>
+    <input type="date" id="dob" max="${iso(today)}" value="${state.dob ? iso(state.dob) : ""}">
+    <label>Sex</label>
+    <div class="seg" id="sex">
+      <button data-s="M" class="${state.sex==="M"?"on":""}">Male</button>
+      <button data-s="F" class="${state.sex==="F"?"on":""}">Female</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="nav"><span></span><button class="btn primary" id="next">Next</button></div>`;
+  const dobEl = p.querySelector("#dob"), msg = p.querySelector("#msg"), next = p.querySelector("#next");
+  const validate = () => {
+    state.dob = null; msg.textContent = "";
+    if (dobEl.value) {
+      const d = parseISO(dobEl.value);
+      if (d > today) msg.textContent = "Date of birth cannot be in the future.";
+      else {
+        state.dob = d;
+        const m = ageMonths(d, today);
+        if (m > 60) msg.textContent = `Patient is ${m} months old. Elgenmark standards only cover 1–60 months.`;
+        else if (m < 1) msg.textContent = "Patient is under 1 month old; the 1-month standard will be used.";
+      }
+    }
+    next.disabled = !patientDone();
+    renderSteps();
+  };
+  dobEl.oninput = validate;
+  p.querySelectorAll("#sex button").forEach(b => b.onclick = () => {
+    state.sex = b.dataset.s;
+    p.querySelectorAll("#sex button").forEach(x => x.classList.toggle("on", x===b));
+    validate();
+  });
+  next.onclick = () => go(1);
+  validate();
+  dobEl.focus();
+}
+
+// ---- Steps 1..6: joints ----
+function renderJoint(j) {
+  const p = document.getElementById("panel");
+  const cur = state.counts[j.key];
+  const btns = Array.from({length: j.max+1}, (_,n) => `<button data-n="${n}" class="${cur===n?"on":""}">${n}</button>`).join("");
+  p.innerHTML = `
+    <h2>${j.name}</h2>
+    <p class="sub">Count the ossified centers seen (0–${j.max}). Click a number, or type it and press Enter.</p>
+    <div class="joint">
+      <img src="images/${j.img}" alt="${j.name} ossification centers counted in the Elgenmark method">
+      <div class="picker">
+        <div class="grid">${btns}</div>
+        <label for="num">Centers seen</label>
+        <input type="number" id="num" min="0" max="${j.max}" step="1" value="${cur ?? ""}" style="width:100px">
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="back">Back</button>
+      <button class="btn primary" id="next" ${cur===undefined?"disabled":""}>${state.step===JOINTS.length ? "Generate report" : "Next"}</button>
+    </div>`;
+  const num = p.querySelector("#num"), msg = p.querySelector("#msg"), next = p.querySelector("#next");
+  const set = n => {
+    state.counts[j.key] = n;
+    num.value = n; msg.textContent = "";
+    p.querySelectorAll(".grid button").forEach(b => b.classList.toggle("on", +b.dataset.n === n));
+    next.disabled = false;
+    renderSteps();
+  };
+  p.querySelectorAll(".grid button").forEach(b => b.onclick = () => { set(+b.dataset.n); go(state.step+1); });
+  num.oninput = () => {
+    const v = num.value.trim();
+    if (v === "") { delete state.counts[j.key]; next.disabled = true; renderSteps(); return; }
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 0 || n > j.max) {
+      delete state.counts[j.key]; next.disabled = true;
+      msg.textContent = `Enter a whole number from 0 to ${j.max}.`;
+      p.querySelectorAll(".grid button").forEach(b => b.classList.remove("on"));
+      renderSteps(); return;
+    }
+    set(n);
+  };
+  num.onkeydown = e => { if (e.key === "Enter" && !next.disabled) go(state.step+1); };
+  p.querySelector("#back").onclick = () => go(state.step-1);
+  next.onclick = () => go(state.step+1);
+  num.focus(); num.select();
+}
+
+// ---- Step 7: report ----
+function buildReport() {
+  const m = ageMonths(state.dob, today);
+  const t = total();
+  const sexWord = state.sex === "M" ? "Male" : "Female";
+  const ref = rowForAge(state.sex, m);
+  const ba = boneAgeRow(state.sex, t);
+  const chron = ageText(Math.max(m,0));
+  const boneAge = `${ba.label} month${ba.label==="1"?"":"s"}`;
+
+  let findingSentence, impressionLine, z = null;
+  if (!ref) {
+    findingSentence = `Using the method described by Elgenmark (Acta Paediat. 33:1, 1946), standards are available only for children aged 1 to 60 months; this child is ${m} months old. This child has ${t} ossified growth centers.`;
+    impressionLine = "Chronological age is outside the range of the Elgenmark standards; comparison to normal is not possible.";
+  } else {
+    z = (t - ref.mean) / ref.sd;
+    let cmp;
+    if (Math.abs(z) <= 2) { cmp = "within 2 standard deviations of mean."; impressionLine = "Bone age is within normal limits."; }
+    else if (z > 2)       { cmp = "greater than 2 standard deviations above the mean."; impressionLine = `Bone age is advanced, ${z.toFixed(1)} standard deviations above the mean.`; }
+    else                  { cmp = "greater than 2 standard deviations below the mean."; impressionLine = `Bone age is delayed, ${Math.abs(z).toFixed(1)} standard deviations below the mean.`; }
+    findingSentence = `Using the method described by Elgenmark (Acta Paediat. 33:1, 1946), a child aged ${Math.max(m,1)} month${Math.max(m,1)===1?"":"s"} should have ${ref.mean.toFixed(1)} ossified growth centers. This child has ${t}, ${cmp}`;
+  }
+
+  const text =
+`PROCEDURE PERFORMED: BONE AGE STUDY - ELGENMARK METHOD
+
+TECHNIQUE: Single frontal views of the hemiskeleton (hand, foot, knee, hip, shoulder, and elbow).
+
+COMPARISON: None.
+
+FINDINGS:
+
+Sex: ${sexWord}
+Study Date: ${fmtDate(today)}
+Date of Birth: ${fmtDate(state.dob)}
+Chronological Age: ${chron}
+
+${findingSentence}
+
+IMPRESSION:
+Chronological Age: ${chron}
+Estimated Bone Age: ${boneAge}
+${impressionLine}
+`;
+  return { text, m, t, ref, ba, z, impressionLine };
+}
+
+function renderReport() {
+  const r = buildReport();
+  const p = document.getElementById("panel");
+  const cls = r.z === null ? "warn" : (Math.abs(r.z) <= 2 ? "ok" : "warn");
+  p.innerHTML = `
+    <h2>Report</h2>
+    <div class="summary">
+      <div class="pill"><span>Total centers</span><b>${r.t} / 65</b></div>
+      <div class="pill"><span>Expected (${r.ref ? r.ref.label + " mo" : "n/a"})</span><b>${r.ref ? r.ref.mean.toFixed(1) + " ± " + r.ref.sd.toFixed(1) : "–"}</b></div>
+      <div class="pill ${cls}"><span>SD from mean</span><b>${r.z === null ? "–" : (r.z>=0?"+":"") + r.z.toFixed(2)}</b></div>
+      <div class="pill"><span>Estimated bone age</span><b>${r.ba.label} mo</b></div>
+    </div>
+    <textarea id="report" spellcheck="false"></textarea>
+    <div class="nav">
+      <button class="btn" id="back">Back</button>
+      <span>
+        <button class="btn" id="reset">New patient</button>
+        <button class="btn primary" id="copy">Copy report</button>
+      </span>
+    </div>`;
+  const ta = p.querySelector("#report");
+  ta.value = r.text;
+  p.querySelector("#back").onclick = () => go(JOINTS.length);
+  p.querySelector("#copy").onclick = async e => {
+    try { await navigator.clipboard.writeText(ta.value); }
+    catch { ta.select(); document.execCommand("copy"); }
+    e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy report", 1500);
+  };
+  p.querySelector("#reset").onclick = () => { state.dob = null; state.sex = null; state.counts = {}; go(0); };
+}
+
+render();
+</script>
+</body>
+</html>
