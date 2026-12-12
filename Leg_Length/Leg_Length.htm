@@ -64,21 +64,21 @@
 
   <div class="right">
     <section class="card">
-      <h2>Measurements (cm)</h2>
+      <h2>Measurements (mm)</h2>
       <p class="sub">Measure the femur and tibia of each leg with the PACS length tool as shown in the diagram. The report updates as you type.</p>
       <table class="inputs">
         <thead><tr><th></th><th>Right</th><th>Left</th><th>Difference</th></tr></thead>
         <tbody>
           <tr>
             <th>Femur<small>TFH → MFC</small></th>
-            <td><input type="number" step="0.01" min="0" id="rFemur" aria-label="Right femur length in cm"></td>
-            <td><input type="number" step="0.01" min="0" id="lFemur" aria-label="Left femur length in cm"></td>
+            <td><input type="number" step="1" min="0" id="rFemur" aria-label="Right femur length in mm"></td>
+            <td><input type="number" step="1" min="0" id="lFemur" aria-label="Left femur length in mm"></td>
             <td class="calc" id="dFemur">–</td>
           </tr>
           <tr>
             <th>Tibia<small>MFC → CTP</small></th>
-            <td><input type="number" step="0.01" min="0" id="rTibia" aria-label="Right tibia length in cm"></td>
-            <td><input type="number" step="0.01" min="0" id="lTibia" aria-label="Left tibia length in cm"></td>
+            <td><input type="number" step="1" min="0" id="rTibia" aria-label="Right tibia length in mm"></td>
+            <td><input type="number" step="1" min="0" id="lTibia" aria-label="Left tibia length in mm"></td>
             <td class="calc" id="dTibia">–</td>
           </tr>
           <tr class="total">
@@ -126,34 +126,34 @@
     return isNaN(v) ? null : v;
   }
 
-  function fmt(n) { return n === null ? "" : n.toFixed(2); }
+  function fmt(n) { return n === null ? "" : Math.round(n).toString(); }
 
   // Difference text: absolute value with the longer side, e.g. "0.52 (R)"
   function diffText(r, l) {
     if (r === null || l === null) return "";
-    const d = Math.round((r - l) * 100) / 100;
-    if (d === 0) return "0.00";
-    return Math.abs(d).toFixed(2) + (d > 0 ? " (R)" : " (L)");
+    const d = Math.round(r - l);
+    if (d === 0) return "0";
+    return Math.abs(d) + (d > 0 ? " (R)" : " (L)");
   }
 
   function grade(absd) {
-    if (absd >= 5) return { key: "bad", label: "Marked" };
-    if (absd >= 1) return { key: "warn", label: "Mild" };
+    if (absd >= 50) return { key: "bad", label: "Marked" };
+    if (absd >= 10) return { key: "warn", label: "Mild" };
     return { key: "ok", label: "Not significant" };
   }
 
   function symmetrySent(absd, side) {
-    const d = absd.toFixed(2);
-    if (absd >= 5) {
-      return "There is a marked asymmetry of the lower extremities with a discrepancy of " + d + " cm, the " + side + " being longer.  Recommend orthopedic surgery consultation if it has not already occurred. ";
+    const d = String(absd);
+    if (absd >= 50) {
+      return "There is a marked asymmetry of the lower extremities with a discrepancy of " + d + " mm, the " + side + " being longer.  Recommend orthopedic surgery consultation if it has not already occurred. ";
     }
-    if (absd >= 1) {
-      return "There is mild asymmetry of the lower extremities with a discrepancy of " + d + " cm, the " + side + " being longer. ";
+    if (absd >= 10) {
+      return "There is mild asymmetry of the lower extremities with a discrepancy of " + d + " mm, the " + side + " being longer. ";
     }
     if (absd === 0) {
-      return "The lower extremities are equal in length (0.00 cm discrepancy). ";
+      return "The lower extremities are equal in length (0 mm discrepancy). ";
     }
-    return "The lower extremities have a length discrepancy of " + d + " cm, the " + side + " being longer.  A discrepancy of less than 1 cm is usually considered not to be significant. ";
+    return "The lower extremities have a length discrepancy of " + d + " mm, the " + side + " being longer.  A discrepancy of less than 10 mm is usually considered not to be significant. ";
   }
 
   function row(label, a, b, c) {
@@ -176,11 +176,11 @@
 
     let impression = "[Enter all four measurements.]";
     if (rTot !== null && lTot !== null) {
-      const d = Math.round((rTot - lTot) * 100) / 100;
+      const d = Math.round(rTot - lTot);
       const absd = Math.abs(d);
       const side = d > 0 ? "right" : "left";
       const g = grade(absd);
-      $("sumTotal").textContent = absd.toFixed(2) + " cm";
+      $("sumTotal").textContent = absd + " mm";
       $("sumLonger").textContent = d === 0 ? "Equal" : (d > 0 ? "Right" : "Left");
       $("sumGrade").textContent = g.label;
       pills.forEach(p => $(p).classList.add(g.key));
@@ -194,7 +194,7 @@
     let t = "LEG LENGTH EXAM - SCANOGRAM\r\n\r\n";
     t += "HISTORY:  Leg length discrepancy evaluation.\r\n\r\n";
     t += "COMPARISON:  [None].\r\n\r\n";
-    t += "PROCEDURE COMMENTS:  Conventional radiographic scanogram was performed.  The following measurements were obtained (cm).\r\n\r\n";
+    t += "PROCEDURE COMMENTS:  Conventional radiographic scanogram was performed.  The following measurements were obtained (mm).\r\n\r\n";
     t += row("", "Right", "Left", "Difference");
     t += row("Femur", fmt(rF), fmt(lF), diffText(rF, lF));
     t += row("Tibia", fmt(rT), fmt(lT), diffText(rT, lT));
