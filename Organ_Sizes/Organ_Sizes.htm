@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ultrasound Organ Size Evaluation - pediatric liver, spleen and kidney length">
+<meta name="keywords" content="pediatric radiology, ultrasound, liver size, spleen size, kidney size, renal length, normal limits">
+<meta name="author" content="Steven Ross">
+<title>Ultrasound Organ Size Evaluation</title>
+<style>
+  :root {
+    --bg: #000; --card: #111214; --ink: #f2f2f2; --muted: #9aa3ad;
+    --line: #2c2f34; --accent: #3b82f6; --accent-ink: #fff;
+    --warn: #f5a524; --bad: #f87171; --ok: #4ade80; --field: #1a1c20;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 16px 24px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  header span { color: var(--muted); font-size: .9rem; }
+  main { max-width: 1400px; margin: 24px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: .92rem; line-height: 1.45; }
+  label { display: block; font-weight: 600; margin: 0 0 6px; }
+  input[type=date], input[type=number] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); font-variant-numeric: tabular-nums; }
+  input[type=number] { width: 120px; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .agebar { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; }
+  .pill { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: .85rem; color: var(--muted); }
+  .pill b { display: block; font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pill.ok b { color: var(--ok); } .pill.warn b { color: var(--warn); } .pill.bad b { color: var(--bad); }
+  .note { color: var(--warn); font-size: .88rem; margin-top: 10px; min-height: 1.2em; }
+  .organ { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+  @media (max-width: 1000px) { .organ { grid-template-columns: 1fr; } }
+  .organ img { display: block; width: 100%; height: auto; border-radius: 8px; background: #fff; }
+  .controls { display: flex; flex-direction: column; gap: 14px; }
+  .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .ref { font-size: .88rem; color: var(--muted); line-height: 1.45; }
+  .ref b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  textarea { width: 100%; min-height: 124px; font: 14px/1.45 Consolas, "Courier New", monospace; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; background: var(--field); color: var(--ink); }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .btn { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .status { color: var(--ok); font-size: .9rem; }
+  footer { max-width: 1400px; margin: 0 auto 40px; padding: 0 16px; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ultrasound Organ Size Evaluation</h1>
+  <span>Pediatric liver, spleen and kidney length compared with normal limits for age (Konuş et al., AJR 1998)</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Patient age</h2>
+    <p class="sub">Enter the date of birth. Age is calculated in completed months as of today and used to choose the reference age group in each table.</p>
+    <div class="agebar">
+      <div>
+        <label for="dob">Date of birth</label>
+        <input type="date" id="dob">
+      </div>
+      <div class="pill">Age<b id="ageText">–</b></div>
+      <div class="pill">Age in months<b id="ageMonths">–</b></div>
+      <div class="pill">Reference age group<b id="ageGroup">–</b></div>
+    </div>
+    <div class="note" id="ageNote"></div>
+  </section>
+
+  <div id="organs"></div>
+</main>
+
+<footer>
+  &copy; Steven Ross 2026<br><br>
+  Normal limits are the authors' "suggested limits of normal" (lowermost and uppermost), from:<br>
+  Konuş ÖL, Özdemir A, Akkaya A, Erbaş G, Çelik H, Işık S. Normal liver, spleen, and kidney dimensions in neonates, infants, and children: evaluation with sonography. AJR Am J Roentgenol. 1998;171(6):1693-1698.<br><br>
+  The published age groups leave gaps at 10–11 months and 31–35 months; for these ages the nearest age group is used. The study found body height correlated better with organ length than age did; the tables also list each group's height range.
+</footer>
+
+<script>
+  // Suggested limits of normal (mm) by age group, Konuş et al. Tables 4-7.
+  // [ageMinMo, ageMaxMo, heightRange, lowerLimit, upperLimit]
+  const ORGANS = [
+    { id: "liver", name: "Right lobe of the liver", subject: "The right lobe of the liver", table: "Table 4", img: "images/liver.jpg",
+      how: "Longitudinal, midclavicular line: dome of the diaphragm to the inferior tip of the right lobe.",
+      rows: [[1,3,"47–64",40,90],[4,6,"54–73",45,95],[7,9,"65–78",60,100],[12,30,"71–92",65,105],[36,59,"85–109",65,115],[60,83,"100–130",70,125],[84,107,"110–131",75,130],[108,131,"124–149",75,135],[132,155,"137–153",85,140],[156,179,"143–168",85,140],[180,200,"152–175",95,145]] },
+    { id: "spleen", name: "Spleen", subject: "The spleen", table: "Table 5", img: "images/spleen.jpg",
+      how: "Longitudinal, coronal plane through the hilum: most superomedial to most inferolateral point.",
+      rows: [[1,3,"48–64",30,70],[4,6,"54–73",40,75],[7,9,"65–78",45,80],[12,30,"71–92",50,85],[36,59,"85–109",55,95],[60,83,"100–130",60,105],[84,107,"110–131",65,105],[108,131,"125–149",65,110],[132,155,"137–153",75,115],[156,179,"143–168",80,120],[180,200,"152–175",85,120]] },
+    { id: "rkidney", name: "Right kidney", subject: "The right kidney", table: "Table 6", img: "images/kidney_right.jpg",
+      how: "Longitudinal, coronal plane through the renal hilum.",
+      rows: [[1,3,"48–64",35,65],[4,6,"54–73",40,70],[7,9,"65–78",45,70],[12,30,"71–92",50,75],[36,59,"85–109",55,80],[60,83,"100–130",60,85],[84,107,"110–131",65,95],[108,131,"124–149",65,100],[132,155,"137–153",70,105],[156,179,"143–168",75,110],[180,200,"152–175",75,110]] },
+    { id: "lkidney", name: "Left kidney", subject: "The left kidney", table: "Table 7", img: "images/kidney_left.jpg",
+      how: "Longitudinal, coronal plane through the renal hilum.",
+      rows: [[1,3,"48–64",35,65],[4,6,"54–73",40,70],[7,9,"65–78",45,75],[12,30,"71–92",50,80],[36,59,"85–109",55,85],[60,83,"100–130",60,95],[84,107,"110–131",65,100],[108,131,"124–149",65,105],[132,155,"137–153",70,110],[156,179,"143–168",75,115],[180,200,"152–175",80,120]] }
+  ];
+  // All four tables share the same age groups.
+  const GROUPS = ORGANS[0].rows.map(r => [r[0], r[1]]);
+
+  const $ = id => document.getElementById(id);
+  let groupIndex = null;   // index into rows for the current age
+  let ageLabel = "";
+
+  // Build the four organ cards
+  $("organs").innerHTML = ORGANS.map(o => `
+    <section class="card organ" style="margin-bottom:20px">
+      <div>
+        <h2>${o.name}</h2>
+        <p class="sub">${o.how}</p>
+        <img src="${o.img}" alt="Konuş et al. ${o.table}: longitudinal dimensions of the ${o.name.toLowerCase()} versus height and age">
+      </div>
+      <div class="controls">
+        <div class="row">
+          <div>
+            <label for="${o.id}">Length (mm)</label>
+            <input type="number" step="1" min="0" id="${o.id}">
+          </div>
+          <div class="pill" id="${o.id}Pill">Assessment<b id="${o.id}Grade">–</b></div>
+        </div>
+        <div class="ref" id="${o.id}Ref">Enter the date of birth to see the normal range.</div>
+        <textarea id="${o.id}Text" spellcheck="false"></textarea>
+        <div class="actions">
+          <button class="btn primary" onclick="copyText('${o.id}')">Copy text</button>
+          <span class="status" id="${o.id}Status"></span>
+        </div>
+      </div>
+    </section>`).join("");
+
+  function ageInMonths(dob, now) {
+    let m = (now.getFullYear() - dob.getFullYear()) * 12 + (now.getMonth() - dob.getMonth());
+    if (now.getDate() < dob.getDate()) m--;
+    return m;
+  }
+
+  function describeAge(months) {
+    const y = Math.floor(months / 12), m = months % 12;
+    const ys = y === 1 ? "1 year" : y + " years";
+    const ms = m === 1 ? "1 month" : m + " months";
+    if (y === 0) return ms;
+    return m === 0 ? ys : ys + " " + ms;
+  }
+
+  // Pick the age group containing the age; otherwise the nearest one (ties go to the older group).
+  function pickGroup(months) {
+    let best = 0, bestDist = Infinity;
+    GROUPS.forEach(([lo, hi], i) => {
+      const dist = months < lo ? lo - months : (months > hi ? months - hi : 0);
+      if (dist <= bestDist) { best = i; bestDist = dist; }
+    });
+    return { index: best, exact: bestDist === 0 };
+  }
+
+  function updateAge() {
+    groupIndex = null;
+    ageLabel = "";
+    $("ageNote").textContent = "";
+    const v = $("dob").value;
+    if (!v) {
+      $("ageText").textContent = $("ageMonths").textContent = $("ageGroup").textContent = "–";
+    } else {
+      const [yy, mm, dd] = v.split("-").map(Number);
+      const dob = new Date(yy, mm - 1, dd);
+      const months = ageInMonths(dob, new Date());
+      if (months < 0) {
+        $("ageText").textContent = $("ageMonths").textContent = $("ageGroup").textContent = "–";
+        $("ageNote").textContent = "The date of birth is in the future.";
+      } else {
+        const g = pickGroup(months);
+        groupIndex = g.index;
+        ageLabel = describeAge(months);
+        const [lo, hi] = GROUPS[g.index];
+        $("ageText").textContent = ageLabel;
+        $("ageMonths").textContent = months;
+        $("ageGroup").textContent = lo + "–" + hi + " months";
+        if (months < GROUPS[0][0]) {
+          $("ageNote").textContent = "Younger than the youngest group in the study (1–3 months); the 1–3 month group is used.";
+        } else if (months > GROUPS[GROUPS.length - 1][1]) {
+          $("ageNote").textContent = "Older than the oldest group in the study (180–200 months); the 180–200 month group is used.";
+        } else if (!g.exact) {
+          $("ageNote").textContent = "This age falls in a gap between the published age groups; the nearest group (" + lo + "–" + hi + " months) is used.";
+        }
+      }
+    }
+    ORGANS.forEach(updateOrgan);
+  }
+
+  function updateOrgan(o) {
+    const pill = $(o.id + "Pill"), grade = $(o.id + "Grade"), ref = $(o.id + "Ref"), text = $(o.id + "Text");
+    pill.className = "pill";
+    grade.textContent = "–";
+    if (groupIndex === null) {
+      ref.textContent = "Enter the date of birth to see the normal range.";
+      text.value = "";
+      return;
+    }
+    const [aLo, aHi, height, low, high] = o.rows[groupIndex];
+    ref.innerHTML = "Normal for " + aLo + "–" + aHi + " months (height " + height + " cm): <b>" + low + "–" + high + " mm</b>";
+    const raw = parseFloat($(o.id).value);
+    if (isNaN(raw)) { text.value = ""; return; }
+    const mm = Math.round(raw);
+    const range = "(normal " + low + "–" + high + " mm for a patient aged " + ageLabel + ")";
+    let sentence;
+    if (mm > high) {
+      pill.classList.add("bad"); grade.textContent = "Above normal";
+      sentence = o.subject + " measures " + mm + " mm in length, which is above the normal range for age " + range + ".";
+    } else if (mm < low) {
+      pill.classList.add("warn"); grade.textContent = "Below normal";
+      sentence = o.subject + " measures " + mm + " mm in length, which is below the normal range for age " + range + ".";
+    } else {
+      pill.classList.add("ok"); grade.textContent = "Normal";
+      sentence = o.subject + " measures " + mm + " mm in length, which is within the normal range for age " + range + ".";
+    }
+    text.value = sentence;
+  }
+
+  function copyText(id) {
+    const ta = $(id + "Text"), st = $(id + "Status");
+    const done = () => { st.textContent = "Copied"; setTimeout(() => st.textContent = "", 1500); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(ta.value).then(done);
+    } else {
+      ta.select(); document.execCommand("copy"); done();
+    }
+  }
+
+  $("dob").addEventListener("input", updateAge);
+  ORGANS.forEach(o => $(o.id).addEventListener("input", () => updateOrgan(o)));
+  updateAge();
+</script>
+</body>
+</html>
