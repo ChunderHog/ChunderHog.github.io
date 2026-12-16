@@ -1,199 +1,298 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="description" content="Renal Sizes">
-  <meta name="keywords" content="pediatric radiology, renal sizes, normal renal lengths, z values, normal kidney size">
-  <meta name="author" content="Steven Ross">
-  <title>Renal Size Report Including Z-Values</title>
-  <link rel="stylesheet" type="text/css" href="styles.css"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Renal Sizes">
+<meta name="keywords" content="pediatric radiology, renal sizes, normal renal lengths, z values, normal kidney size">
+<meta name="author" content="Steven Ross">
+<title>Renal Size Report Including Z-Values</title>
+<style>
+  :root {
+    --bg: #000; --card: #111214; --ink: #f2f2f2; --muted: #9aa3ad;
+    --line: #2c2f34; --accent: #3b82f6; --accent-ink: #fff;
+    --warn: #f5a524; --bad: #f87171; --ok: #4ade80; --field: #1a1c20;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 16px 24px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  header span { color: var(--muted); font-size: .9rem; }
+  main { max-width: 1200px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 400px) 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .figure img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+  .figure p { color: var(--muted); font-size: .85rem; margin: 10px 0 0; }
+  .right { display: flex; flex-direction: column; gap: 20px; }
+  h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: .92rem; line-height: 1.45; }
+  table.inputs { border-collapse: collapse; width: 100%; }
+  table.inputs th, table.inputs td { padding: 8px 6px; text-align: left; }
+  table.inputs thead th { color: var(--muted); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); }
+  table.inputs tbody th { font-weight: 600; }
+  table.inputs tbody th small { display: block; color: var(--muted); font-weight: 400; font-size: .8rem; }
+  table.inputs td.calc { font-variant-numeric: tabular-nums; color: var(--muted); }
+  table.inputs tr.total td, table.inputs tr.total th { border-top: 1px solid var(--line); }
+  input[type=number], input[type=date] { font: inherit; width: 110px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); font-variant-numeric: tabular-nums; }
+  input[type=date] { width: auto; }
+  input[type=number]:focus, input[type=date]:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .summary { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+  .pill { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: .85rem; color: var(--muted); }
+  .pill b { display: block; font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pill.ok b { color: var(--ok); } .pill.warn b { color: var(--warn); } .pill.bad b { color: var(--bad); }
+  textarea { width: 100%; min-height: 220px; font: 14px/1.45 Consolas, "Courier New", monospace; padding: 12px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; background: var(--field); color: var(--ink); }
+  .actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
+  .btn { font: inherit; padding: 9px 18px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .status { color: var(--ok); font-size: .9rem; }
+  footer { max-width: 1200px; margin: 0 auto 40px; padding: 0 16px; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+  footer a { color: var(--accent); }
+  footer ol { padding-left: 20px; }
+  label { display: block; font-weight: 600; margin: 0 0 6px; }
+  .agebar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 18px; }
+  .note { color: var(--warn); font-size: .88rem; line-height: 1.45; margin-top: 12px; }
+  .note:empty { display: none; }
+  @media (max-width: 520px) { input[type=number] { width: 76px; } .card { padding: 14px; } table.inputs th, table.inputs td { padding: 8px 4px; } }
+  @media (max-width: 900px) { .figure { order: 2; } .figure img { max-width: 400px; } }
+</style>
 </head>
 <body>
-  <h1>Renal Length Report Including Z-Values and Assessment of Symmetry</h1>
-  <br>
-  <input id="dob" type="date">Date of Birth<br>
-  <fieldset>
-    <legend>Renal Lengths in cm</legend>
-    <input type="number" step="0.01" name="right" id="right">Right<br>
-    <input type="number" step="0.01" name="left" id="left">Left<br>
-  </fieldset>
-  <br>
-  <button onclick="refreshFunction()">Generate</button>
-<br>
-<br>
-<br>
-<h2>Generated Report</h2>
+<header>
+  <h1>Renal Length Calculator</h1>
+  <span>Z-values, percentiles and assessment of symmetry for age</span>
+</header>
+
+<main>
+  <section class="card figure">
+    <a href="other.JPG" target="_blank" rel="noopener"><img src="other.JPG" alt="Three charts of renal length with predicted mean and 95% prediction limits: by age, by height and by weight"></a>
+    <p><b>Alternate renal length determinations</b> by age, height and weight. For visual comparison only; the calculator does not use these charts. Select the image to enlarge it.</p>
+  </section>
+
+  <div class="right">
+    <section class="card">
+      <h2>Renal lengths (cm)</h2>
+      <p class="sub">Enter the date of birth and the length of each kidney. Age is calculated as of today. The report updates as you type.</p>
+      <div class="agebar">
+        <div>
+          <label for="dob">Date of birth</label>
+          <input type="date" id="dob">
+        </div>
+        <div class="pill">Age<b id="ageText">–</b></div>
+        <div class="pill">Reference<b id="refText">–</b></div>
+        <div class="pill">Normal range (±2 SD)<b id="rangeText">–</b></div>
+      </div>
+      <table class="inputs">
+        <thead><tr><th></th><th>Right</th><th>Left</th><th>Difference</th></tr></thead>
+        <tbody>
+          <tr>
+            <th>Length<small>cm</small></th>
+            <td><input type="number" step="0.01" min="0" id="right" aria-label="Right renal length in cm"></td>
+            <td><input type="number" step="0.01" min="0" id="left" aria-label="Left renal length in cm"></td>
+            <td class="calc" id="diff">–</td>
+          </tr>
+          <tr>
+            <th>Z-value<small>SD from the mean for age</small></th>
+            <td class="calc" id="rightZ">–</td>
+            <td class="calc" id="leftZ">–</td>
+            <td></td>
+          </tr>
+          <tr>
+            <th>Percentile</th>
+            <td class="calc" id="rightP">–</td>
+            <td class="calc" id="leftP">–</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="summary">
+        <div class="pill" id="rightPill">Right kidney<b id="rightGrade">–</b></div>
+        <div class="pill" id="leftPill">Left kidney<b id="leftGrade">–</b></div>
+        <div class="pill" id="symPill">Symmetry<b id="symGrade">–</b></div>
+      </div>
+      <div class="note" id="note"></div>
+    </section>
+
+    <section class="card">
+      <h2>Generated Report</h2>
+      <textarea id="results" spellcheck="false" aria-label="Generated report"></textarea>
+      <div class="actions">
+        <button class="btn primary" onclick="copyReport()">Copy text</button>
+        <button class="btn" onclick="clearAll()">Clear</button>
+        <span class="status" id="status"></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  &copy; Steven Ross 2018, 2026<br><br>
+  <b>1 year and older:</b> mean length (cm) = 0.3 × age (years) + 6, SD 0.78 cm [1]. Within 2 SD is normal, more than 2 and up to 3 SD is borderline, and more than 3 SD is abnormal.<br>
+  <b>Under 1 year:</b> mean ± SD by age group [2]: under 1 week 4.32 ± 0.54 cm; 1 week to under 4 months 4.99 ± 0.80 cm; 4 to under 8 months 5.71 ± 0.73 cm; 8 months to under 1 year 6.09 ± 0.80 cm. More than 2 SD is abnormal.<br>
+  <b>Symmetry:</b> a difference of more than 1 cm is reported as asymmetry; see [3] on renal length discrepancy.<br>
+  Z-values are rounded to one decimal place before they are graded. The SD cutoffs are this calculator's, not the cited authors'.
+  <ol>
+    <li>Akhavan A, Brajtbord JS, McLeod DJ, Kabarriti AE, Rosenberg HK, Stock JA. Simple, age-based formula for predicting renal length in children. Urology. 2011;78(2):405-410. <a href="https://doi.org/10.1016/j.urology.2011.01.008">doi:10.1016/j.urology.2011.01.008</a></li>
+    <li>Viteri B, Morales-Tisnés T, Logan J, et al. US-derived pediatric kidney length and volume percentiles by age: a big data approach. Radiol Artif Intell. 2026;8(1). <a href="https://doi.org/10.1148/ryai.250056">doi:10.1148/ryai.250056</a></li>
+    <li>Khazaei MR, et al. Renal length discrepancy by ultrasound is a reliable predictor of an abnormal DMSA scan in children. Pediatr Nephrol. 2008;23(1):99-105.</li>
+  </ol>
+</footer>
+
 <script>
-  var vlengths=[null,null];
-  var zvalues=[null,null];
-  var percentiles=[null,null];
+  const $ = id => document.getElementById(id);
+  const DAY = 24 * 60 * 60 * 1000;
+  const SIDES = ["right", "left"];
 
-  function ccFunction(containerid) {
-      /* Get the text field */
-      var copyText = document.getElementById("results");
-      /*Select the text field */
-      copyText.select();
-      /* Copy the text inside the text field */
-      document.execCommand("copy");
+  // Under 1 year: Viteri et al., Table 3 (cm). Upper age limit of each group is exclusive.
+  const INFANT = [
+    { label: "Under 1 week",    test: a => a.days < 7,    mean: 4.32, sd: 0.54 },
+    { label: "1 wk to <4 mo",   test: a => a.months < 4,  mean: 4.99, sd: 0.80 },
+    { label: "4 to <8 mo",      test: a => a.months < 8,  mean: 5.71, sd: 0.73 },
+    { label: "8 mo to <1 yr",   test: a => a.months < 12, mean: 6.09, sd: 0.80 }
+  ];
+
+  function round1(n) { return Math.round(n * 10) / 10; }
+
+  // Age from calendar dates: whole days, completed months, and decimal years
+  function getAge(text, now) {
+    const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    if (!p) return null;
+    const y = +p[1], m = +p[2] - 1, d = +p[3];
+    const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m, d)) / DAY);
+    let months = (now.getFullYear() - y) * 12 + now.getMonth() - m;
+    if (now.getDate() < d) months--;
+    return { days: days, months: months, years: days / 365.25 };
+  }
+
+  function ageText(a) {
+    if (a.months < 1) return a.days + (a.days === 1 ? " day" : " days");
+    if (a.months < 24) return a.months + (a.months === 1 ? " month" : " months");
+    const m = a.months % 12;
+    return Math.floor(a.months / 12) + " yr" + (m ? " " + m + " mo" : "");
+  }
+
+  function reference(a) {
+    if (a.months < 12) {
+      const g = INFANT.find(r => r.test(a));
+      return { label: g.label, mean: g.mean, sd: g.sd, abnormal: 2 };
     }
+    // 1 year and older: Akhavan et al.
+    return { label: "1 yr and older", mean: 0.3 * a.years + 6, sd: 0.78, abnormal: 3 };
+  }
 
+  // Area under the normal curve below z (series expansion)
   function GetZPercent(z) {
-
-    // z == number of standard deviations from the mean
-
-    // if z is greater than 6.5 standard deviations from the mean the
-    // number of significant digits will be outside of a reasonable range
-
-    if (z < -6.5) {
-      return (0.0);
-    }
-
-    if (z > 6.5) {
-      return (1.0);
-    }
-
-    var factK = 1;
-    var sum = 0;
-    var term = 1;
-    var k = 0;
-    var loopStop = Math.exp(-23);
-
-    while(Math.abs(term) > loopStop) {
-      term = .3989422804 * Math.pow(-1,k) * Math.pow(z,k) / (2 * k + 1) / Math.pow(2,k) * Math.pow(z,k+1) / factK;
+    if (z < -6.5) return 0.0;
+    if (z > 6.5) return 1.0;
+    let factK = 1, sum = 0, term = 1, k = 0;
+    const loopStop = Math.exp(-23);
+    while (Math.abs(term) > loopStop) {
+      term = .3989422804 * Math.pow(-1, k) * Math.pow(z, k) / (2 * k + 1) / Math.pow(2, k) * Math.pow(z, k + 1) / factK;
       sum += term;
       k++;
       factK *= k;
     }
-
-    sum += 0.5;
-
-    return (sum);
+    return sum + 0.5;
   }
 
-
-  function padspace (stringvar,padvar) {
-    var spacevar =  padvar - stringvar.length;
-    var padded = "";
-    var i;
-    for (i = 0; i < spacevar; i++) {
-      padded += " ";
-    }
-    return (padded);
+  function ordinal(n) {
+    const ends = { 1: "st", 2: "nd", 3: "rd" };
+    if (n === 11 || n === 12 || n === 13) return n + "th";
+    return n + (ends[String(n).slice(-1)] || "th");   // 84.1st, 98.2nd, 98.4th
   }
 
+  function percentile(z) {
+    const p = round1(GetZPercent(z) * 100);
+    if (p < 1) return { cell: "<1st", text: "below the 1st percentile" };
+    if (p > 99) return { cell: ">99th", text: "above the 99th percentile" };
+    return { cell: ordinal(p), text: "at the " + ordinal(p) + " percentile" };
+  }
 
-  function fixPer(vper) {
-    if (vper === 100) {
-      return (">99%");
-    }
-    else {
-      if (vper === 0) {
-        return ("<1%");
+  function grade(z, ref) {
+    const a = Math.abs(z);
+    const sds = a.toFixed(1) + " standard deviations " + (z > 0 ? "above" : "below") + " the mean for age. ";
+    if (a <= 2) return { key: "ok", label: "Normal", text: "This value is within normal limits for the patient's age. " };
+    if (a <= ref.abnormal) return { key: "warn", label: z > 0 ? "Borderline large" : "Borderline small", text: "This value is borderline " + (z > 0 ? "large" : "small") + ", being " + sds };
+    return { key: "bad", label: z > 0 ? "Large" : "Small", text: "This value is " + (z > 0 ? "above" : "below") + " normal limits, being " + sds };
+  }
+
+  // Blank or zero means the kidney was not measured
+  function getLength(id) {
+    const v = parseFloat($(id).value);
+    return v > 0 ? v : null;
+  }
+
+  function setPill(id, key) { $(id).className = "pill" + (key ? " " + key : ""); }
+
+  function update() {
+    const age = getAge($("dob").value, new Date());
+    const validAge = age !== null && age.days >= 0;
+    const ref = validAge ? reference(age) : null;
+    const len = { right: getLength("right"), left: getLength("left") };
+    const notes = [];
+    let body = "";
+
+    $("ageText").textContent = validAge ? ageText(age) : "–";
+    $("refText").textContent = ref ? ref.label : "–";
+    $("rangeText").textContent = ref ? (ref.mean - 2 * ref.sd).toFixed(1) + "–" + (ref.mean + 2 * ref.sd).toFixed(1) + " cm" : "–";
+
+    if (age !== null && age.days < 0) notes.push("The date of birth is in the future.");
+    if (validAge && age.months >= 216) notes.push("The reference data cover children under 18 years; results at this age are an extrapolation.");
+    if (SIDES.some(s => len[s] !== null && len[s] > 20)) notes.push("Check the units: lengths are entered in cm, not mm.");
+
+    SIDES.forEach(s => {
+      $(s + "Z").textContent = $(s + "P").textContent = $(s + "Grade").textContent = "–";
+      setPill(s + "Pill", "");
+      if (len[s] === null || !ref) return;
+      let z = round1((len[s] - ref.mean) / ref.sd);
+      if (z === 0) z = 0;   // no "-0"
+      const p = percentile(z), g = grade(z, ref);
+      $(s + "Z").textContent = (z > 0 ? "+" : "") + z.toFixed(1);
+      $(s + "P").textContent = p.cell;
+      $(s + "Grade").textContent = g.label;
+      setPill(s + "Pill", g.key);
+      body += "The " + s + " kidney measures " + round1(len[s]) + " cm. This is " + p.text + ". " + g.text;
+    });
+
+    $("diff").textContent = $("symGrade").textContent = "–";
+    setPill("symPill", "");
+    if (len.right !== null && len.left !== null) {
+      const d = round1(round1(len.right) - round1(len.left)), absd = Math.abs(d);
+      const big = d > 0 ? "right" : "left", small = d > 0 ? "left" : "right";
+      $("diff").textContent = d === 0 ? "0" : absd + (d > 0 ? " (R)" : " (L)");
+      $("symGrade").textContent = absd > 1 ? "Asymmetric" : "Symmetric";
+      setPill("symPill", absd > 1 ? "warn" : "ok");
+      if (ref) {
+        body += absd > 1
+          ? "There is asymmetry with the " + big + " kidney " + absd + " cm larger than the " + small + ". "
+          : "The kidneys are symmetric in length being 1 cm or less discrepant in length. ";
       }
-      else return vper.toString()+"%";
+    } else if (len.right !== null || len.left !== null) {
+      notes.push("The " + (len.right === null ? "right" : "left") + " kidney has no length entered, so it is left out of the report.");
+    }
+
+    $("note").textContent = notes.join(" ");
+    $("results").value = "Renal Lengths\r\n\r\n" + (body ? body.trim() : "[Enter the date of birth and at least one renal length.]") + "\r\n";
+  }
+
+  function copyReport() {
+    const ta = $("results");
+    const done = () => { $("status").textContent = "Copied"; setTimeout(() => $("status").textContent = "", 1500); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(ta.value).then(done);
+    } else {
+      ta.select(); document.execCommand("copy"); done();
     }
   }
 
-  function withinNl (vz) {
-    if (vz > 2) {
-        return ("This value is above normal limits being "+vz+" standard deviations above normal. ");
-      }
-      else {
-        if (vz < -2) {
-        return ("This value is below normal limits being "+Math.abs(vz)+" standard deviations below normal. ");
-      }
-        else {
-        return ("This value is within normal limits for the patient's age. ");
-      }
-    }
+  function clearAll() {
+    ["dob", "right", "left"].forEach(id => $(id).value = "");
+    update();
+    $("dob").focus();
   }
 
-  function symmetrySent () {
-    if ((vlengths[0] - vlengths[1]) > 1) {
-        return ("There is asymmetry with the right kidney "+Math.round((vlengths[0]-vlengths[1])*10)/10+" cm larger than the left. ");
-      }
-      else {
-        if ((vlengths[0] - vlengths[1]) < -1) {
-        return ("There is asymmetry with the left kidney "+Math.round((vlengths[1]-vlengths[0])*10)/10+" cm larger than the right. ");
-        }
-        else {
-        return ("The kidneys are symmetric in length being 1 cm or less discrepant in length. ");
-      }
-    }
-  }
-
-
-  function refreshFunction() {
-
-    var bday = document.getElementById("dob").value;
-    var birthday = +new Date(bday);
-    var datenow = Date.now();
-    console.log("birthday: " + birthday);
-    console.log("datenow: " + datenow);
-    var ageDifMs = datenow - birthday;
-    var varage = ageDifMs;
-    console.log("age output: " + varage);
-
-    //                 ms to sec to min to hr to day to month
-    var vagemonth = varage / 1000 / 60 / 60 / 24 / 30.4375;
-    console.log("age in months: " + vagemonth);
-
-    vlengths[0] = document.getElementById("right").value;
-    vlengths[1] = document.getElementById("left").value;
-
-    //do different calcs below 1year and other above 1year
-    if (vagemonth <= 12) {
-      zvalues[0] = (vlengths[0] - ((0.2 * vagemonth) + 4)) / 0.55;
-      zvalues[1] = (vlengths[1] - ((0.2 * vagemonth) + 4)) / 0.55;
-    }
-    else {
-      zvalues[0] = (vlengths[0] - ((0.3 * (vagemonth / 12)) + 6)) / 0.78;
-      zvalues[1] = (vlengths[1] - ((0.3 * (vagemonth / 12)) + 6)) / 0.78;
-    }
-
-    percentiles[0] = GetZPercent(zvalues[0])*100;
-    percentiles[1] = GetZPercent(zvalues[1])*100;
-
-    //round the Values
-    var i;
-    for (i=0; i < 2; i++) {
-      vlengths[i]=Math.round(vlengths[i]*10)/10;
-      zvalues[i]=Math.round(zvalues[i]*10)/10;
-      percentiles[i]=Math.round(percentiles[i]*10)/10;
-    }
-
-    var resulttext = "Renal Lengths\r\n"+"\r\n";
-    resulttext += "The right kidney measures "+vlengths[0]+" cm. "+"This is at the "+fixPer(percentiles[0])+" percentile. "+withinNl(zvalues[0])+"The left kidney measures "+vlengths[1]+" cm. "+"This is at the "+fixPer(percentiles[1])+" percentile. "+withinNl(zvalues[1]);
-    resulttext += symmetrySent();
-    resulttext += "";
-    resulttext += "\r\n";
-
-    document.getElementById("results").innerHTML = resulttext;
-  }
+  ["dob", "right", "left"].forEach(id => $(id).addEventListener("input", update));
+  update();
 </script>
-
-<textarea id="results">
-</textarea>
-<br>
-<br>
-  <button onclick="refreshFunction()">Refresh text</button>
-  <button onclick="ccFunction()">Copy text</button>
-  <br>
-  <br>
-  <figure>
-    <img src="/Renal_Sizes/other.JPG" alt="Alternate Renal Length Determinations">
-    <figcaption>Alternate Renal Length Determinations</figcaption>
-  </figure>
-<div id="endnote">
-  <br>
-  &copy; Steven Ross 2018
-  <br>
-  <br>
-    <ol>
-      <li>Akhavan, Ardavan, et al. “Simple, Age-Based Formula for Predicting Renal Length in Children.” Urology, vol. 78, no. 2, Aug. 2011, pp. 405–10.</li>
-      <li>Khazaei, Mahmood R., et al. “Renal Length Discrepancy by Ultrasound Is a Reliable Predictor of an Abnormal DMSA Scan in Children.” Pediatric Nephrology (Berlin, Germany), vol. 23, no. 1, Jan. 2008, pp. 99–105.</li>
-    </ol>
-  <br>
-</div>
 </body>
 </html>
