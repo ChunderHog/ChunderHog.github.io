@@ -1,228 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="description" content="Aortic Sizes">
-  <meta name="keywords" content="pediatric radiology, aortic sizes, aorta normative values, z values, normal pediatric aortic diameters">
-  <meta name="author" content="Steven Ross">
-  <title>Aortic Size Report Including Z-Values</title>
-  <link rel="stylesheet" type="text/css" href="styles.css"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Aortic Sizes">
+<meta name="keywords" content="pediatric radiology, aortic sizes, aorta normative values, z values, normal pediatric aortic diameters">
+<meta name="author" content="Steven Ross">
+<title>Aortic Size Report Including Z-Values</title>
+<style>
+  :root {
+    --bg: #000; --card: #111214; --ink: #f2f2f2; --muted: #9aa3ad;
+    --line: #2c2f34; --accent: #3b82f6; --accent-ink: #fff;
+    --warn: #f5a524; --bad: #f87171; --ok: #4ade80; --field: #1a1c20;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 16px 24px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  header span { color: var(--muted); font-size: .9rem; }
+  main { max-width: 1200px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .figure img { display: block; width: 100%; height: auto; border-radius: 8px; background: #fff; }
+  .figure p { color: var(--muted); font-size: .85rem; margin: 10px 0 0; line-height: 1.5; }
+  .right { display: flex; flex-direction: column; gap: 20px; }
+  h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: .92rem; line-height: 1.45; }
+  label.f { display: block; font-weight: 600; margin: 0 0 6px; }
+  input[type=number], select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); font-variant-numeric: tabular-nums; }
+  input[type=number] { width: 110px; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .patient { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; }
+  .unit { display: flex; gap: 6px; }
+  .pill { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: .85rem; color: var(--muted); }
+  .pill b { display: block; font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .note { color: var(--warn); font-size: .88rem; margin-top: 10px; min-height: 1.2em; }
+  table.inputs { border-collapse: collapse; width: 100%; }
+  table.inputs th, table.inputs td { padding: 7px 6px; text-align: left; }
+  table.inputs thead th { color: var(--muted); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); }
+  table.inputs tbody th { font-weight: 600; }
+  table.inputs tbody th small { color: var(--muted); font-weight: 400; font-size: .8rem; margin-left: 6px; }
+  table.inputs td.calc { font-variant-numeric: tabular-nums; color: var(--muted); }
+  table.inputs td.calc.ok { color: var(--ok); }
+  table.inputs td.calc.bad { color: var(--bad); font-weight: 600; }
+  textarea { width: 100%; min-height: 400px; font: 13px/1.45 Consolas, "Courier New", monospace; padding: 12px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; background: var(--field); color: var(--ink); white-space: pre; overflow-x: auto; }
+  .actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
+  .btn { font: inherit; padding: 9px 18px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .status { color: var(--ok); font-size: .9rem; }
+  footer { max-width: 1200px; margin: 0 auto 40px; padding: 0 16px; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+</style>
 </head>
 <body>
+<header>
   <h1>Aortic Size Report Including Z-Values</h1>
-  <h2>Aortic Diameter Chart Based on CT or MRI</h2>
-  <br>
-  <input type="number" step="0.01" name="height" id="height">Height
-  <select = "height_type" id="height_type">
-    <option value="cm">cm</option>
-    <option value="in">in</option>
-  </select>
-  <input type="number" step="0.01" name="weight" id="weight">Weight
-  <select = "weight_type" id="weight_type">
-    <option value="kg">kg</option>
-    <option value="lbs">lbs</option>
-  </select>
-  <br>
-  <figure>
-  </figure>
-  <fieldset>
-    <legend>Aortic Diameters in mm</legend>
-    <input type="number" name="AS" id="AS" step="0.01">Aortic Sinus<br>
-    <input type="number" name="STJ" id="STJ" step="0.01">Sino-Tubular Junction<br>
-    <input type="number" name="AA" id="AA" step="0.01">Ascending Aorta<br>
-    <input type="number" name="OBC" id="OBC" step="0.01">At the Origin of the Brachiocephalic<br>
-    <input type="number" name="FTS" id="FTS" step="0.01">First Transverse Segment<br>
-    <input type="number" name="STS" id="STS" step="0.01">Second Transverse Segment<br>
-    <input type="number" name="IR" id="IR" step="0.01">Isthmic Region<br>
-    <input type="number" name="DA" id="DA" step="0.01">Descending Aorta<br>
-    <input type="number" name="AD" id="AD" step="0.01">At the Diaphragm<br>
-  </fieldset>
-  <button onclick="refreshFunction()">Calculate</button>
-  <img src="/Aortic_Sizes/diagram.JPG" alt="Aortic Measurement Diagram">
-  <figcaption>Measurement Locations</figcaption>
-<br>
-<br>
-<br>
-<h2>Generated Report</h2>
+  <span>Aortic diameters on CT or MRI, normalized to body surface area (Kaiser et al., JCMR 2008)</span>
+</header>
+
+<main>
+  <section class="card figure">
+    <img src="/Aortic_Sizes/diagram.JPG" alt="Diagram of the thoracic aorta showing the nine measurement locations: AS, STJ, AA, BCA, T1, T2, IR, DA and D">
+    <p><b>AS</b> aortic sinus &middot; <b>STJ</b> sinotubular junction &middot; <b>AA</b> ascending aorta &middot; <b>BCA</b> at the brachiocephalic artery &middot; <b>T1</b> first transverse segment &middot; <b>T2</b> second transverse segment &middot; <b>IR</b> isthmic region &middot; <b>DA</b> descending aorta &middot; <b>D</b> at the diaphragm</p>
+  </section>
+
+  <div class="right">
+    <section class="card">
+      <h2>Patient</h2>
+      <p class="sub">Body surface area is calculated with the Mosteller formula.</p>
+      <div class="patient">
+        <div>
+          <label class="f" for="height">Height</label>
+          <div class="unit">
+            <input type="number" step="0.1" min="0" id="height">
+            <select id="height_type" aria-label="Height unit"><option value="cm">cm</option><option value="in">in</option></select>
+          </div>
+        </div>
+        <div>
+          <label class="f" for="weight">Weight</label>
+          <div class="unit">
+            <input type="number" step="0.1" min="0" id="weight">
+            <select id="weight_type" aria-label="Weight unit"><option value="kg">kg</option><option value="lbs">lbs</option></select>
+          </div>
+        </div>
+        <div class="pill">Body surface area<b id="bsaOut">–</b></div>
+      </div>
+      <div class="note" id="bsaNote"></div>
+    </section>
+
+    <section class="card">
+      <h2>Aortic diameters (mm)</h2>
+      <p class="sub">Measure at the locations shown in the diagram. Leave a site blank if it was not measured. Z-values outside &plusmn;2 are marked abnormal.</p>
+      <table class="inputs">
+        <thead><tr><th>Site</th><th>Diameter</th><th>Z-value</th><th>Percentile</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Generated Report</h2>
+      <textarea id="results" spellcheck="false"></textarea>
+      <div class="actions">
+        <button class="btn primary" onclick="ccFunction()">Copy text</button>
+        <button class="btn" onclick="clearAll()">Clear</button>
+        <span class="status" id="status"></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  &copy; Steven Ross 2018<br><br>
+  Adapted from Kaiser, Thomas, et al. “Normal Values for Aortic Diameters in Children and Adolescents--Assessment in Vivo by Contrast-Enhanced CMR-Angiography.” Journal of Cardiovascular Magnetic Resonance: Official Journal of the Society for Cardiovascular Magnetic Resonance, vol. 10, Dec. 2008, p. 56. PubMed, doi:10.1186/1532-429X-10-56.<br>
+  Predicted diameter = a + b &times; &radic;BSA; z = (measured &minus; predicted) / SD of residuals (Table 2). The study population had a BSA of 0.52–1.9 m&sup2;.
+</footer>
+
 <script>
-  var choices=[null,null,null,null,null,null,null,null,null];
-  var zvalues=[null,null,null,null,null,null,null,null,null];
-  var percentiles=[null,null,null,null,null,null,null,null,null];
+  // Kaiser et al. 2008, Table 2: predicted diameter (mm) = a + b * BSA^0.5, SD of residuals (mm)
+  const SITES = [
+    { id: "AS",  abbr: "AS",  name: "Aortic Sinus",              a:  0.57, b: 19.37, sd: 2.38 },
+    { id: "STJ", abbr: "STJ", name: "Sinotubular Junction",      a: -0.03, b: 16.91, sd: 1.92 },
+    { id: "AA",  abbr: "AA",  name: "Ascending Aorta",           a: -1.33, b: 18.6,  sd: 1.99 },
+    { id: "OBC", abbr: "BCA", name: "At Brachiocephalic Artery", a: -3.38, b: 20.07, sd: 1.69 },
+    { id: "FTS", abbr: "T1",  name: "First Transverse Segment",  a: -3.52, b: 18.66, sd: 1.63 },
+    { id: "STS", abbr: "T2",  name: "Second Transverse Segment", a: -2.63, b: 16.5,  sd: 1.31 },
+    { id: "IR",  abbr: "IR",  name: "Isthmic Region",            a: -3.37, b: 16.52, sd: 1.46 },
+    { id: "DA",  abbr: "DA",  name: "Descending Aorta",          a: -1.12, b: 14.42, sd: 1.64 },
+    { id: "AD",  abbr: "D",   name: "At the Diaphragm",          a:  1.27, b: 9.89,  sd: 1.34 }
+  ];
+  const $ = id => document.getElementById(id);
 
-  function ccFunction(containerid) {
-      /* Get the text field */
-      var copyText = document.getElementById("results");
-      /*Select the text field */
-      copyText.select();
-      /* Copy the text inside the text field */
-      document.execCommand("copy");
-    }
+  $("rows").innerHTML = SITES.map(s => `
+    <tr>
+      <th>${s.name}<small>${s.abbr}</small></th>
+      <td><input type="number" step="0.1" min="0" id="${s.id}" aria-label="${s.name} diameter in mm"></td>
+      <td class="calc" id="${s.id}_z">–</td>
+      <td class="calc" id="${s.id}_p">–</td>
+    </tr>`).join("");
 
+  // Cumulative normal distribution (series expansion), returns 0..1
   function GetZPercent(z) {
-
-    // z == number of standard deviations from the mean
-
-    // if z is greater than 6.5 standard deviations from the mean the
-    // number of significant digits will be outside of a reasonable range
-
-    if (z < -6.5) {
-      return (0.0);
-    }
-
-    if (z > 6.5) {
-      return (1.0);
-    }
-
-    var factK = 1;
-    var sum = 0;
-    var term = 1;
-    var k = 0;
-    var loopStop = Math.exp(-23);
-
-    while(Math.abs(term) > loopStop) {
-      term = .3989422804 * Math.pow(-1,k) * Math.pow(z,k) / (2 * k + 1) / Math.pow(2,k) * Math.pow(z,k+1) / factK;
+    if (z < -6.5) return 0.0;
+    if (z > 6.5) return 1.0;
+    var factK = 1, sum = 0, term = 1, k = 0, loopStop = Math.exp(-23);
+    while (Math.abs(term) > loopStop) {
+      term = .3989422804 * Math.pow(-1, k) * Math.pow(z, k) / (2 * k + 1) / Math.pow(2, k) * Math.pow(z, k + 1) / factK;
       sum += term;
       k++;
       factK *= k;
     }
-
-    sum += 0.5;
-
-    return (sum);
+    return sum + 0.5;
   }
 
-  function bsacalc (wt, ht, wv, hv) {
-    if (wt === "kg") {
-      if (ht === "cm") {
-        return (Math.sqrt(hv * wv / 3600));
-      }
-      else {
-        return (Math.sqrt(hv * 2.54 * wv / 3600));
-      }
-    }
-    else {
-      if (ht === "cm") {
-        return (Math.sqrt(hv * (wv * 0.453592) / 3600));
-      }
-      else {
-        return (Math.sqrt((hv * 2.54) * (wv * 0.453592) / 3600));
-      }
-    }
+  function num(id) {
+    const v = parseFloat($(id).value);
+    return isNaN(v) || v <= 0 ? null : v;
   }
 
-  function padspace (stringvar,padvar) {
-    var spacevar =  padvar - stringvar.length;
-    var padded = "";
-    var i;
-    for (i = 0; i < spacevar; i++) {
-      padded += " ";
-    }
-    return (padded);
+  function getBsa() {
+    let h = num("height"), w = num("weight");
+    if (h === null || w === null) return null;
+    if ($("height_type").value === "in") h *= 2.54;
+    if ($("weight_type").value === "lbs") w *= 0.453592;
+    return Math.sqrt(h * w / 3600);   // Mosteller
   }
 
-  function fMark (zvv) {
-    if (((zvv <= 2) && (zvv >= -2))) {
-      return (" ");
-    }
-    else {
-      return ("*");
-    }
-  }
+  const fMark = z => (z <= 2 && z >= -2) ? " " : "*";
 
-  function fixPer(vper) {
-    if (vper === 100) {
-      return (">99%");
-    }
-    else {
-      if (vper === 0) {
-        return ("<1%");
-      }
-      else return vper.toString()+"%";
-    }
+  function fixPer(p) {
+    if (p >= 99.95) return ">99.9%";
+    if (p < 0.05) return "<0.1%";
+    return p.toFixed(1) + "%";
   }
 
   function refreshFunction() {
+    const bsa = getBsa();
+    $("bsaOut").textContent = bsa === null ? "–" : bsa.toFixed(2) + " m²";
+    $("bsaNote").textContent = (bsa !== null && (bsa < 0.52 || bsa > 1.9))
+      ? "BSA is outside the range of the study population (0.52–1.9 m²); z-values are extrapolated." : "";
 
-    choices[0] = document.getElementById("AS").value;
-    choices[1] = document.getElementById("STJ").value;
-    choices[2] = document.getElementById("AA").value;
-    choices[3] = document.getElementById("OBC").value;
-    choices[4] = document.getElementById("FTS").value;
-    choices[5] = document.getElementById("STS").value;
-    choices[6] = document.getElementById("IR").value;
-    choices[7] = document.getElementById("DA").value;
-    choices[8] = document.getElementById("AD").value;
+    let anyMeasured = false;
+    let rows = "";
+    SITES.forEach(s => {
+      const d = num(s.id), zc = $(s.id + "_z"), pc = $(s.id + "_p");
+      zc.className = pc.className = "calc";
+      if (d === null || bsa === null) {
+        zc.textContent = pc.textContent = "–";
+        rows += s.name.padEnd(40) + "not measured\r\n";
+        return;
+      }
+      anyMeasured = true;
+      const dr = Math.round(d * 10) / 10;
+      const zRaw = (d - (s.a + s.b * Math.sqrt(bsa))) / s.sd;
+      const z = Math.round(zRaw * 100) / 100;
+      const p = Math.round(GetZPercent(zRaw) * 1000) / 10;
+      const abnormal = fMark(z) === "*";
+      zc.textContent = z.toFixed(2);
+      pc.textContent = fixPer(p);
+      zc.classList.add(abnormal ? "bad" : "ok");
+      pc.classList.add(abnormal ? "bad" : "ok");
+      rows += s.name.padEnd(40) + String(dr).padEnd(19) + (fMark(z) + z).padEnd(21) + fixPer(p) + "\r\n";
+    });
 
-    var heightvar = document.getElementById("height").value;
-    var htv = document.getElementById("height_type").value;
-    var weightvar = document.getElementById("weight").value;
-    var wtv = document.getElementById("weight_type").value;
-
-    var bsa = bsacalc(wtv,htv,weightvar,heightvar);
-
-    zvalues[0] = (choices[0] - ( 0.57 + (19.37 * Math.pow(bsa,0.5)))) / 2.38;
-    zvalues[1] = (choices[1] - (-0.03 + (16.91 * Math.pow(bsa,0.5)))) / 1.92;
-    zvalues[2] = (choices[2] - (-1.33 + (18.6  * Math.pow(bsa,0.5)))) / 1.99;
-    zvalues[3] = (choices[3] - (-3.38 + (20.07 * Math.pow(bsa,0.5)))) / 1.69;
-    zvalues[4] = (choices[4] - (-3.52 + (18.66 * Math.pow(bsa,0.5)))) / 1.63;
-    zvalues[5] = (choices[5] - (-2.63 + (16.5  * Math.pow(bsa,0.5)))) / 1.31;
-    zvalues[6] = (choices[6] - (-3.37 + (16.52 * Math.pow(bsa,0.5)))) / 1.46;
-    zvalues[7] = (choices[7] - (-1.12 + (14.42 * Math.pow(bsa,0.5)))) / 1.64;
-    zvalues[8] = (choices[8] - ( 1.27 + (9.89  * Math.pow(bsa,0.5)))) / 1.34;
-
-    percentiles[0] = GetZPercent(zvalues[0])*100;
-    percentiles[1] = GetZPercent(zvalues[1])*100;
-    percentiles[2] = GetZPercent(zvalues[2])*100;
-    percentiles[3] = GetZPercent(zvalues[3])*100;
-    percentiles[4] = GetZPercent(zvalues[4])*100;
-    percentiles[5] = GetZPercent(zvalues[5])*100;
-    percentiles[6] = GetZPercent(zvalues[6])*100;
-    percentiles[7] = GetZPercent(zvalues[7])*100;
-    percentiles[8] = GetZPercent(zvalues[8])*100;
-
-    //round the Values
-    var i;
-    for (i=0; i < 9; i++) {
-      choices[i]=Math.round(choices[i]*10)/10;
-      zvalues[i]=Math.round(zvalues[i]*100)/100;
-      percentiles[i]=Math.round(percentiles[i]*10)/10;
+    if (bsa === null) {
+      $("results").value = anyMeasured || SITES.some(s => num(s.id) !== null)
+        ? "Enter height and weight to calculate z-values." : "";
+      return;
     }
+    if (!anyMeasured) { $("results").value = ""; return; }
 
     var resulttext = "AORTIC MEASUREMENTS\r\n";
-    resulttext += "\r\n"+"Body Surface Area: "+Math.round(bsa*100)/100+" m2";
-    resulttext += "\r\n"+"\r\n"+"Site"+padspace("Site",40)+"Diam (mm)"+padspace("Diam  mm ",19)+" Z-value"+padspace("Z-value",20)+"Percentile \r\n";
-    resulttext += "Aortic Sinus"+padspace("Aortic Sinus",40)+(choices[0].toString())+padspace((choices[0].toString()),19)+fMark(zvalues[0])+(zvalues[0].toString())+padspace((zvalues[0].toString()),20)+fixPer(percentiles[0])+"\r\n";
-    resulttext += "Sinotubular Junction"+padspace("Sinotubular Junction",40)+(choices[1].toString())+padspace((choices[1].toString()),19)+fMark(zvalues[1])+(zvalues[1].toString())+padspace((zvalues[1].toString()),20)+fixPer(percentiles[1])+"\r\n";
-    resulttext += "Ascending Aorta"+padspace("Ascending Aorta",40)+(choices[2].toString())+padspace((choices[2].toString()),19)+fMark(zvalues[2])+(zvalues[2].toString())+padspace((zvalues[2].toString()),20)+fixPer(percentiles[2])+"\r\n";
-    resulttext += "At Brachiocephalic Artery"+padspace("At Brachiocephalic Artery",40)+(choices[3].toString())+padspace((choices[3].toString()),19)+fMark(zvalues[3])+(zvalues[3].toString())+padspace((zvalues[3].toString()),20)+fixPer(percentiles[3])+"\r\n";
-    resulttext += "First Transverse Segment"+padspace("First Transverse Segment",40)+(choices[4].toString())+padspace((choices[4].toString()),19)+fMark(zvalues[4])+(zvalues[4].toString())+padspace((zvalues[4].toString()),20)+fixPer(percentiles[4])+"\r\n";
-    resulttext += "Second Transverse Segment"+padspace("Second Transverse Segment",40)+(choices[5].toString())+padspace((choices[5].toString()),19)+fMark(zvalues[5])+(zvalues[5].toString())+padspace((zvalues[5].toString()),20)+fixPer(percentiles[5])+"\r\n";
-    resulttext += "Isthmic Region"+padspace("Isthmic Region",40)+(choices[6].toString())+padspace((choices[6].toString()),19)+fMark(zvalues[6])+(zvalues[6].toString())+padspace((zvalues[6].toString()),20)+fixPer(percentiles[6])+"\r\n";
-    resulttext += "Descending Aorta"+padspace("Descending Aorta",40)+(choices[7].toString())+padspace((choices[7].toString()),19)+fMark(zvalues[7])+(zvalues[7].toString())+padspace((zvalues[7].toString()),20)+fixPer(percentiles[7])+"\r\n";
-    resulttext += "At the Diaphragm"+padspace("At the Diaphragm",40)+(choices[8].toString())+padspace((choices[8].toString()),19)+fMark(zvalues[8])+(zvalues[8].toString())+padspace((zvalues[8].toString()),20)+fixPer(percentiles[8])+"\r\n";
-    resulttext += "\r\n"
-    resulttext += "* indicates an abnormal z-value"
-    resulttext += "\r\n"+"\r\n";
+    resulttext += "\r\n" + "Body Surface Area: " + Math.round(bsa * 100) / 100 + " m2";
+    resulttext += "\r\n" + "\r\n" + "Site".padEnd(40) + "Diam (mm)".padEnd(19) + " Z-value".padEnd(21) + "Percentile \r\n";
+    resulttext += rows;
+    resulttext += "\r\n";
+    resulttext += "* indicates an abnormal z-value";
+    resulttext += "\r\n" + "\r\n";
     resulttext += "1. Kaiser, Thomas, et al. “Normal Values for Aortic Diameters in Children and Adolescents--Assessment in Vivo by Contrast-Enhanced CMR-Angiography.” Journal of Cardiovascular Magnetic Resonance: Official Journal of the Society for Cardiovascular Magnetic Resonance, vol. 10, Dec. 2008, p. 56.";
-
-    document.getElementById("results").innerHTML = resulttext;
+    $("results").value = resulttext;
   }
+
+  function ccFunction() {
+    const ta = $("results");
+    const done = () => { $("status").textContent = "Copied"; setTimeout(() => $("status").textContent = "", 1500); };
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    if (ok) { done(); }
+    else if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(ta.value).then(done); }
+  }
+
+  function clearAll() {
+    ["height", "weight", ...SITES.map(s => s.id)].forEach(id => $(id).value = "");
+    refreshFunction();
+    $("height").focus();
+  }
+
+  ["height", "weight", ...SITES.map(s => s.id)].forEach(id => $(id).addEventListener("input", refreshFunction));
+  ["height_type", "weight_type"].forEach(id => $(id).addEventListener("change", refreshFunction));
+  refreshFunction();
 </script>
-
-<textarea id="results">
-</textarea>
-<br>
-<br>
-  <button onclick="refreshFunction()">Refresh text</button>
-  <button onclick="ccFunction()">Copy text</button>
-<div id="endnote">
-  <br>
-  &copy; Steven Ross 2018
-  <br>
-  <br>
-  Adapted from Kaiser, Thomas, et al. “Normal Values for Aortic Diameters in Children and Adolescents--Assessment in Vivo by Contrast-Enhanced CMR-Angiography.” Journal of Cardiovascular Magnetic Resonance: Official Journal of the Society for Cardiovascular Magnetic Resonance, vol. 10, Dec. 2008, p. 56. PubMed, doi:10.1186/1532-429X-10-56.
-
-  <br>
-</div>
 </body>
 </html>
