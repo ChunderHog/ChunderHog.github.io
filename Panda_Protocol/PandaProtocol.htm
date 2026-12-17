@@ -1,479 +1,240 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="description" content="Panda Protocol">
-  <meta name="keywords" content="pediatric,radiology,term mri, IVH, premature brain">
-  <meta name="author" content="Steven Ross">
-
-  <title>MR Assessment Tool to Define Brain Abnormalities in Very Preterm Infants at Term</title>
-  <link rel="stylesheet" type="text/css" href="styles.css"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Panda Protocol">
+<meta name="keywords" content="pediatric,radiology,term mri, IVH, premature brain">
+<meta name="author" content="Steven Ross">
+<title>MR Assessment Tool to Define Brain Abnormalities in Very Preterm Infants at Term</title>
+<style>
+  :root {
+    --bg: #000; --card: #111214; --ink: #f2f2f2; --muted: #9aa3ad;
+    --line: #2c2f34; --accent: #3b82f6; --accent-ink: #fff; --sel: #1a2433;
+    --ok: #4ade80; --field: #1a1c20;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 16px 24px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  header span { color: var(--muted); font-size: .9rem; }
+  main { max-width: 1400px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 20px; align-items: start; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .report { position: static !important; } }
+  .left { display: flex; flex-direction: column; gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  h2 { margin: 0 0 4px; font-size: 1.2rem; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  h2 small { color: var(--muted); font-size: .85rem; font-weight: 400; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); align-items: start; }
+  .item:first-of-type { border-top: 0; }
+  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } }
+  .item h3 { margin: 0 0 8px; font-size: 1rem; }
+  .opts { display: flex; flex-direction: column; gap: 6px; }
+  .opts label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); cursor: pointer; line-height: 1.3; }
+  .opts label:hover { border-color: var(--accent); }
+  .opts label:has(input:checked) { background: var(--sel); border-color: var(--accent); }
+  .opts input { accent-color: var(--accent); margin: 0; }
+  .opts .txt { flex: 1; }
+  .opts .pts { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+  .opts label:has(input:checked) .pts { color: var(--accent); font-weight: 600; }
+  .figs { display: flex; gap: 10px; flex-wrap: wrap; }
+  .figs figure { margin: 0; }
+  .figs img { display: block; height: 190px; width: auto; border-radius: 6px; border: 1px solid var(--line); }
+  .figs figcaption { color: var(--muted); font-size: .8rem; margin-top: 4px; text-align: center; }
+  .report { position: sticky; top: 16px; }
+  .scores { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0 14px; }
+  .pill { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: .82rem; color: var(--muted); }
+  .pill b { display: block; font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pill.total { grid-column: 1 / -1; }
+  .pill.total b { color: var(--accent); }
+  textarea { width: 100%; min-height: 420px; height: calc(100vh - 330px); font: 13px/1.45 Consolas, "Courier New", monospace; padding: 12px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; background: var(--field); color: var(--ink); }
+  .actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
+  .btn { font: inherit; padding: 9px 18px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .status { color: var(--ok); font-size: .9rem; }
+  footer { max-width: 1400px; margin: 0 auto 40px; padding: 0 16px; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+</style>
 </head>
 <body>
+<header>
   <h1>MR Assessment to Define Brain Abnormalities in Very Preterm Infants at Term</h1>
-  <h2>Panda Protocol</h2>
-  <br>
-  <h2>Cerebral WM Score</h2>
-  <img src="/Panda_Protocol/0_Extensive_Cystic.JPG" alt="Extensive Unilateral">
-  <img src="/Panda_Protocol/0_Focal_Cystic.JPG" alt="Focal Unilateral">
-  <fieldset>
-    <legend>Cystic Lesions</legend>
-    <input type='radio' name='CLWM' value=0 onclick='myFunction(this.value,this.name)'>None<br>
-    <input type='radio' name='CLWM' value=1 onclick='myFunction(this.value,this.name)'>Focal Unilateral<br>
-    <input type='radio' name='CLWM' value=2 onclick='myFunction(this.value,this.name)'>Focal Bilateral<br>
-    <input type='radio' name='CLWM' value=3 onclick='myFunction(this.value,this.name)'>Extensive Unilateral<br>
-    <input type='radio' name='CLWM' value=4 onclick='myFunction(this.value,this.name)'>Extensive Bilateral<br>
-  </fieldset>
-  <img src="/Panda_Protocol/1_Linear.JPG" alt="Linear">
-  <img src="/Panda_Protocol/1_Extensive_Punctate.JPG" alt="Extensive Unilateral">
-  <img src="/Panda_Protocol/1_Focal_Punctate.JPG" alt="Focal Punctate">
-  <fieldset>
-    <legend>Focal Signal Abnormality</legend>
-    <input type='radio' name='FSAWM' value=0 onclick='myFunction(this.value,this.name)'>None<br>
-    <input type='radio' name='FSAWM' value=1 onclick='myFunction(this.value,this.name)'>Focal Punctate<br>
-    <input type='radio' name='FSAWM' value=2 onclick='myFunction(this.value,this.name)'>Extensive Punctate<br>
-    <input type='radio' name='FSAWM' value=3 onclick='myFunction(this.value,this.name)'>Linear<br>
-  </fieldset>
-  <fieldset>
-    <legend>Myelination Delay</legend>
-    <input type='radio' name='MDWM' value=0 onclick='myFunction(this.value,this.name)'>PLIC and Corona Radiata<br>
-    <input type='radio' name='MDWM' value=1 onclick='myFunction(this.value,this.name)'>PLIC Only<br>
-    <input type='radio' name='MDWM' value=2 onclick='myFunction(this.value,this.name)'>Minimal<br>
-  </fieldset>
-  <img src="/Panda_Protocol/3_Corpus.JPG" alt="Extensive Unilateral">
-  <fieldset>
-    <legend>Thinning of the Corpus Callosum</legend>
-    <input type='radio' name='CCWM' value=0 onclick='myFunction(this.value,this.name)'>None<br>
-    <input type='radio' name='CCWM' value=1 onclick='myFunction(this.value,this.name)'>Genu/Body less than 1.3mm OR splenium less than 2mm<br>
-    <input type='radio' name='CCWM' value=2 onclick='myFunction(this.value,this.name)'>Genu/Body less than 1.3mm AND splenium less than 2mm<br>
-  </fieldset>
-  <img src="/Panda_Protocol/4_Ventricles.JPG" alt="Extensive Unilateral">
-  <fieldset>
-    <legend>Dilated Lateral Ventricles</legend>
-    <input type='radio' name='LVWM' value=0 onclick='myFunction(this.value,this.name)'>Both sides less than 7.5mm<br>
-    <input type='radio' name='LVWM' value=1 onclick='myFunction(this.value,this.name)'>One side between 7.5 and 10mm<br>
-    <input type='radio' name='LVWM' value=2 onclick='myFunction(this.value,this.name)'>Both sides between 7.5 and 10mm or one side greater than 10mm<br>
-    <input type='radio' name='LVWM' value=3 onclick='myFunction(this.value,this.name)'>Both sides greater than 10 mm<br>
-  </fieldset>
-  <img src="/Panda_Protocol/5_Volume.JPG" alt="cBPW">
-  <fieldset>
-    <legend>Volume Reduction</legend>
-    <input type='radio' name='VRWM' value=0 onclick='myFunction(this.value,this.name)'>cBPW greater than 77mm<br>
-    <input type='radio' name='VRWM' value=1 onclick='myFunction(this.value,this.name)'>cBPW between 77 and 72mm<br>
-    <input type='radio' name='VRWM' value=2 onclick='myFunction(this.value,this.name)'>cBPW between 72 and 67mm<br>
-    <input type='radio' name='VRWM' value=3 onclick='myFunction(this.value,this.name)'>cBPW less than 67mm<br>
-  </fieldset>
-<br>
-<h2>Cortical GM</h2>
-<fieldset>
-  <legend>Signal Abnormality</legend>
-  <input type='radio' name='SAGM' value=0 onclick='myFunction(this.value,this.name)'>None<br>
-  <input type='radio' name='SAGM' value=1 onclick='myFunction(this.value,this.name)'>Focal Unilateral<br>
-  <input type='radio' name='SAGM' value=2 onclick='myFunction(this.value,this.name)'>Focal Bilateral<br>
-  <input type='radio' name='SAGM' value=3 onclick='myFunction(this.value,this.name)'>Extensive Unilateral<br>
-  <input type='radio' name='SAGM' value=4 onclick='myFunction(this.value,this.name)'>Extensive Bilateral<br>
-</fieldset>
-<fieldset>
-  <legend>Gyral Maturation</legend>
-  <input type='radio' name='GMGM' value=0 onclick='myFunction(this.value,this.name)'>Delay less than 2 weeks<br>
-  <input type='radio' name='GMGM' value=1 onclick='myFunction(this.value,this.name)'>Delay between 2 and 4 weeks<br>
-  <input type='radio' name='GMGM' value=2 onclick='myFunction(this.value,this.name)'>Delay is greater than 4 weeks<br>
-</fieldset>
-<img src="/Panda_Protocol/8_ESS.JPG" alt="Extra Cerebral Space">
-<fieldset>
-  <legend>Increased Extracerebral Space</legend>
-  <input type='radio' name='IESGM' value=0 onclick='myFunction(this.value,this.name)'>IHD less than 4 mm<br>
-  <input type='radio' name='IESGM' value=1 onclick='myFunction(this.value,this.name)'>IHD between 4 and 5mm<br>
-  <input type='radio' name='IESGM' value=2 onclick='myFunction(this.value,this.name)'>IHD between 5 and 6mm<br>
-  <input type='radio' name='IESGM' value=3 onclick='myFunction(this.value,this.name)'>IHD greater than 6mm<br>
-</fieldset>
-<br>
-<h2>Deep GM</h2>
-<img src="/Panda_Protocol/9_Focal_Unilateral.JPG" alt="Focal Unilateral">
-<img src="/Panda_Protocol/9_Extensive_Unilateral.JPG" alt="Extensive Unilateral">
-<fieldset>
-  <legend>Signal Abnormality</legend>
-  <input type='radio' name='SADG' value=0 onclick='myFunction(this.value,this.name)'>None<br>
-  <input type='radio' name='SADG' value=1 onclick='myFunction(this.value,this.name)'>Focal Unilateral<br>
-  <input type='radio' name='SADG' value=2 onclick='myFunction(this.value,this.name)'>Focal Bilateral<br>
-  <input type='radio' name='SADG' value=3 onclick='myFunction(this.value,this.name)'>Extensive Unilateral<br>
-  <input type='radio' name='SADG' value=4 onclick='myFunction(this.value,this.name)'>Extensive Bilateral<br>
-</fieldset>
-<img src="/Panda_Protocol/10_cDGMA.JPG" alt="cDGMA">
-<fieldset>
-  <legend>Volume Reduction</legend>
-  <input type='radio' name='VRDG' value=0 onclick='myFunction(this.value,this.name)'>cDGMA greater than 9.5cm2<br>
-  <input type='radio' name='VRDG' value=1 onclick='myFunction(this.value,this.name)'>cDGMA between 9.5 and 8.5cm2<br>
-  <input type='radio' name='VRDG' value=2 onclick='myFunction(this.value,this.name)'>cDGMA between 8.5 and 7.5cm2<br>
-  <input type='radio' name='VRDG' value=3 onclick='myFunction(this.value,this.name)'>cDGMA less than 7.5cm2<br>
-</fieldset>
-<br>
-<h2>Cerebellum</h2>
-<img src="/Panda_Protocol/11_extensive_unilateral.JPG" alt="Extensive Unilateral">
-<img src="/Panda_Protocol/11_focal_bilateral.JPG" alt="Punctate Bilateral">
-<fieldset>
-  <legend>Signal Abnormality</legend>
-  <input type='radio' name='SAC' value=0 onclick='myFunction(this.value,this.name)'>None<br>
-  <input type='radio' name='SAC' value=1 onclick='myFunction(this.value,this.name)'>Punctate Unilateral<br>
-  <input type='radio' name='SAC' value=2 onclick='myFunction(this.value,this.name)'>Punctate Bilateral<br>
-  <input type='radio' name='SAC' value=3 onclick='myFunction(this.value,this.name)'>Extensive Unilateral<br>
-  <input type='radio' name='SAC' value=4 onclick='myFunction(this.value,this.name)'>Extensive Bilateral<br>
-</fieldset>
-<img src="/Panda_Protocol/12_Cerebellar_Volume.JPG" alt="cTCD">
-<fieldset>
-  <legend>Volume Reduction</legend>
-  <input type='radio' name='VRC' value=0 onclick='myFunction(this.value,this.name)'>cTCD greater than 50mm<br>
-  <input type='radio' name='VRC' value=1 onclick='myFunction(this.value,this.name)'>cTCD between 50 and 47mm<br>
-  <input type='radio' name='VRC' value=2 onclick='myFunction(this.value,this.name)'>cTCD between 47 and 44mm<br>
-  <input type='radio' name='VRC' value=3 onclick='myFunction(this.value,this.name)'>cTCD less than 44mm<br>
-</fieldset>
-<br>
-<br>
-<br>
-<h2>Generated Report</h2>
-  <script>
-  var choices=[null,null,null,null,null,null,null,null,null,null,null,null,null];
-  var choiceText=[null,null,null,null,null,null,null,null,null,null,null,null,null];
+  <span>Panda Protocol (Kidokoro et al., AJNR 2013)</span>
+</header>
 
-  function myFunction(severity,finding) {
-      switch (finding) {
-        case 'CLWM':
-          choices[0]=severity;
-          myGetText(0,severity);
-          refreshFunction();
-          break;
-        case 'FSAWM':
-          choices[1]=severity;
-          myGetText(1,severity);
-          refreshFunction();
-          break;
-        case 'MDWM':
-          choices[2]=severity;
-          myGetText(2,severity);
-          refreshFunction();
-          break;
-        case 'CCWM':
-          choices[3]=severity;
-          myGetText(3,severity);
-          refreshFunction();
-          break;
-        case 'LVWM':
-          choices[4]=severity;
-          myGetText(4,severity);
-          refreshFunction();
-          break;
-        case 'VRWM':
-          choices[5]=severity;
-          myGetText(5,severity);
-          refreshFunction();
-          break;
-        case 'SAGM':
-          choices[6]=severity;
-          myGetText(6,severity);
-          refreshFunction();
-          break;
-        case 'GMGM':
-          choices[7]=severity;
-          myGetText(7,severity);
-          refreshFunction();
-          break;
-        case 'IESGM':
-          choices[8]=severity;
-          myGetText(8,severity);
-          refreshFunction();
-          break;
-        case 'SADG':
-          choices[9]=severity;
-          myGetText(9,severity);
-          refreshFunction();
-          break;
-        case 'VRDG':
-          choices[10]=severity;
-          myGetText(10,severity);
-          refreshFunction();
-          break;
-        case 'SAC':
-          choices[11]=severity;
-          myGetText(11,severity);
-          refreshFunction();
-          break;
-        case 'VRC':
-          choices[12]=severity;
-          myGetText(12,severity);
-          refreshFunction();
-          break;
-        default:
-          choices[0]=100;
-          choiceText='ERROR!!!';
-        }
-      }
-      function myGetText (finding,severity) {
-        switch (Number(finding)) {
-          case 0:
-            switch (Number(severity)) {
-              case 0:
-                choiceText[0]='None';
-                break;
-              case 1:
-                choiceText[0]='Focal Unilateral';
-                break;
-              case 2:
-                choiceText[0]='Focal Bilateral';
-                break;
-              case 3:
-                choiceText[0]='Extensive Unilateral';
-                break;
-              case 4:
-                choiceText[0]='Extensie Bilateral';
-                break;
-            }
-          case 1:
-            switch (Number(severity)) {
-              case 0:
-                choiceText[1]='None';
-                break;
-              case 1:
-                choiceText[1]='Focal Punctate';
-                break;
-              case 2:
-                choiceText[1]='Extensive Punctate';
-                break;
-              case 3:
-                choiceText[1]='Linear';
-                break;
-              }
-          case 2:
-            switch (Number(severity)) {
-              case 0:
-                choiceText[2]='PLIC and Corona Radiata';
-                break;
-              case 1:
-                choiceText[2]='PLIC only';
-                break;
-              case 2:
-                choiceText[2]='Minimal';
-                break;
-              }
-          case 3:
-            switch (Number(severity)) {
-              case 0:
-                choiceText[3]='None';
-                break;
-              case 1:
-                choiceText[3]='Genu/Body less than 1.3mm OR splenium less than 2mm';
-                break;
-              case 2:
-                choiceText[3]='Genu/Body less than 1.3mm AND splenium less than 2mm';
-                break;
-            }
-          case 4:
-            switch (Number(severity)) {
-              case 0:
-                choiceText[4]='Both sides less than 7.5mm';
-                break;
-              case 1:
-                choiceText[4]='One side between 7.5 and 10mm';
-                break;
-              case 2:
-                choiceText[4]='Both sides between 7.5 and 10mm or one side greater than 10mm';
-                break;
-              case 3:
-                choiceText[4]='Both sides greater than 10mm'
-                break;
-            }
-          case 5:
-              switch (Number(severity)) {
-                case 0:
-                  choiceText[5]='cBPW greater than 77mm';
-                  break;
-                case 1:
-                  choiceText[5]='cBPW between 77 and 72mm';
-                  break;
-                case 2:
-                  choiceText[5]='cBPW between 72 and 67mm';
-                  break;
-                case 3:
-                  choiceText[5]='cBPW less than 67mm';
-                  break;
-              }
-          case 6:
-                switch (Number(severity)) {
-                  case 0:
-                    choiceText[6]='None';
-                    break;
-                  case 1:
-                    choiceText[6]='Focal Unilateral';
-                    break;
-                  case 2:
-                    choiceText[6]='Focal Bilateral';
-                    break;
-                  case 3:
-                    choiceText[6]='Extensive Unilateral';
-                    break;
-                  case 4:
-                    choiceText[6]='Extensive Bilateral';
-                    break;
-                }
-            case 7:
-                  switch (Number(severity)) {
-                    case 0:
-                      choiceText[7]='Delay less than 2 weeks';
-                      break;
-                    case 1:
-                      choiceText[7]='Delay between 2 and 4 weeks';
-                      break;
-                    case 2:
-                      choiceText[7]='Delay is greater than 4 weeks';
-                      break;
-                  }
-            case 8:
-                  switch (Number(severity)) {
-                    case 0:
-                      choiceText[8]='IHD less than 4 mm';
-                      break;
-                    case 1:
-                      choiceText[8]='IHD between 4 and 5mm';
-                      break;
-                    case 2:
-                      choiceText[8]='IHD between 5 and 6mm';
-                      break;
-                    case 3:
-                      choiceText[8]='IHD greater than 6mm';
-                      break;
-                  }
-            case 9:
-                  switch (Number(severity)) {
-                    case 0:
-                      choiceText[9]='None';
-                      break;
-                    case 1:
-                      choiceText[9]='Focal Unilateral';
-                      break;
-                    case 2:
-                      choiceText[9]='Focal Bilateral';
-                      break;
-                    case 3:
-                      choiceText[9]='Extensive Unilateral';
-                      break;
-                    case 4:
-                      choiceText[9]='Extensive Bilateral';
-                      break;
-                  }
-            case 10:
-                  switch (Number(severity)) {
-                    case 0:
-                      choiceText[10]='cDGMA greater than 9.5cm2';
-                      break;
-                    case 1:
-                      choiceText[10]='cDGMA between 9.5 and 8.5cm2';
-                      break;
-                    case 2:
-                      choiceText[10]='cDGMA between 8.5 and 7.5cm2';
-                      break;
-                    case 3:
-                      choiceText[10]='less than 7.5cm2';
-                      break;
-                  }
-            case 11:
-                  switch (Number(severity)) {
-                    case 0:
-                      choiceText[11]='None';
-                      break;
-                    case 1:
-                      choiceText[11]='Punctate Unilateral';
-                      break;
-                    case 2:
-                      choiceText[11]='Punctate Bilateral';
-                      break;
-                    case 3:
-                      choiceText[11]='Extensive Unilateral';
-                      break;
-                    case 4:
-                      choiceText[11]='Extensive Bilateral';
-                      break;
-                  }
-            case 12:
-                  switch (Number(severity)) {
-                    case 0:
-                      choiceText[12]='cTCD greater than 50mm';
-                      break;
-                    case 1:
-                      choiceText[12]='cTCD between 50 and 47mm';
-                      break;
-                    case 2:
-                      choiceText[12]='cTCD between 47 and 44mm';
-                      break;
-                    case 3:
-                      choiceText[12]='cTCD less than 44mm';
-                      break;
-                  }
-            default: {
-              break;
-            }
-        }
-      }
-  function ccFunction(containerid) {
-      /* Get the text field */
-      var copyText = document.getElementById("results");
-      /*Select the text field */
-      copyText.select();
-      /* Copy the text inside the text field */
-      document.execCommand("copy");
-    }
+<main>
+  <div class="left" id="sections"></div>
+
+  <aside class="card report">
+    <h2>Generated Report</h2>
+    <div class="scores">
+      <div class="pill">Cerebral WM (0–17)<b id="sWM">–</b></div>
+      <div class="pill">Cortical GM (0–9)<b id="sCGM">–</b></div>
+      <div class="pill">Deep GM (0–7)<b id="sDGM">–</b></div>
+      <div class="pill">Cerebellum (0–7)<b id="sCB">–</b></div>
+      <div class="pill total">Total score (0–40)<b id="sTot">–</b></div>
+    </div>
+    <textarea id="results" spellcheck="false"></textarea>
+    <div class="actions">
+      <button class="btn primary" onclick="ccFunction()">Copy text</button>
+      <button class="btn" onclick="clearAll()">Clear</button>
+      <span class="status" id="status"></span>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  &copy; Steven Ross 2018<br><br>
+  Adapted from Kidokoro, H., et al. “New MR Imaging Assessment Tool to Define Brain Abnormalities in Very Preterm Infants at Term.” AJNR. American Journal of Neuroradiology, vol. 34, no. 11, Dec. 2013, pp. 2208–14.
+</footer>
+
+<script>
+  // Each finding: radio name, heading, options (label shown on page, text used in the report), example images.
+  const SECTIONS = [
+    { title: "Cerebral WM Score", range: "0–17", items: [
+      { name: "CLWM", legend: "Cystic Lesions",
+        opts: ["None", "Focal Unilateral", "Focal Bilateral", "Extensive Unilateral", "Extensive Bilateral"],
+        imgs: [["0_Focal_Cystic.JPG", "Focal cystic"], ["0_Extensive_Cystic.JPG", "Extensive cystic"]] },
+      { name: "FSAWM", legend: "Focal Signal Abnormality",
+        opts: ["None", "Focal Punctate", "Extensive Punctate", "Linear"],
+        imgs: [["1_Focal_Punctate.JPG", "Focal punctate"], ["1_Extensive_Punctate.JPG", "Extensive punctate"], ["1_Linear.JPG", "Linear"]] },
+      { name: "MDWM", legend: "Myelination Delay",
+        opts: ["PLIC and Corona Radiata", ["PLIC Only", "PLIC only"], "Minimal"], imgs: [] },
+      { name: "CCWM", legend: "Thinning of the Corpus Callosum",
+        opts: ["None", "Genu/Body less than 1.3mm OR splenium less than 2mm", "Genu/Body less than 1.3mm AND splenium less than 2mm"],
+        imgs: [["3_Corpus.JPG", "Corpus callosum"]] },
+      { name: "LVWM", legend: "Dilated Lateral Ventricles",
+        opts: ["Both sides less than 7.5mm", "One side between 7.5 and 10mm", "Both sides between 7.5 and 10mm or one side greater than 10mm", ["Both sides greater than 10 mm", "Both sides greater than 10mm"]],
+        imgs: [["4_Ventricles.JPG", "Ventricular diameter (VD)"]] },
+      { name: "VRWM", legend: "Volume Reduction",
+        opts: ["cBPW greater than 77mm", "cBPW between 77 and 72mm", "cBPW between 72 and 67mm", "cBPW less than 67mm"],
+        imgs: [["5_Volume.JPG", "Biparietal width (BPW)"]] }
+    ]},
+    { title: "Cortical GM", range: "0–9", items: [
+      { name: "SAGM", legend: "Signal Abnormality",
+        opts: ["None", "Focal Unilateral", "Focal Bilateral", "Extensive Unilateral", "Extensive Bilateral"], imgs: [] },
+      { name: "GMGM", legend: "Gyral Maturation",
+        opts: ["Delay less than 2 weeks", "Delay between 2 and 4 weeks", "Delay is greater than 4 weeks"], imgs: [] },
+      { name: "IESGM", legend: "Increased Extracerebral Space",
+        opts: ["IHD less than 4 mm", "IHD between 4 and 5mm", "IHD between 5 and 6mm", "IHD greater than 6mm"],
+        imgs: [["8_ESS.JPG", "Interhemispheric distance (IHD)"]] }
+    ]},
+    { title: "Deep GM", range: "0–7", items: [
+      { name: "SADG", legend: "Signal Abnormality",
+        opts: ["None", "Focal Unilateral", "Focal Bilateral", "Extensive Unilateral", "Extensive Bilateral"],
+        imgs: [["9_Focal_Unilateral.JPG", "Focal unilateral"], ["9_Extensive_Unilateral.JPG", "Extensive unilateral"]] },
+      { name: "VRDG", legend: "Volume Reduction",
+        opts: ["cDGMA greater than 9.5cm2", "cDGMA between 9.5 and 8.5cm2", "cDGMA between 8.5 and 7.5cm2", "cDGMA less than 7.5cm2"],
+        imgs: [["10_cDGMA.JPG", "Deep GM area (DGMA)"]] }
+    ]},
+    { title: "Cerebellum", range: "0–7", items: [
+      { name: "SAC", legend: "Signal Abnormality",
+        opts: ["None", "Punctate Unilateral", "Punctate Bilateral", "Extensive Unilateral", "Extensive Bilateral"],
+        imgs: [["11_focal_bilateral.JPG", "Punctate bilateral"], ["11_extensive_unilateral.JPG", "Extensive unilateral"]] },
+      { name: "VRC", legend: "Volume Reduction",
+        opts: ["cTCD greater than 50mm", "cTCD between 50 and 47mm", "cTCD between 47 and 44mm", "cTCD less than 44mm"],
+        imgs: [["12_Cerebellar_Volume.JPG", "Transverse cerebellar diameter (TCD)"]] }
+    ]}
+  ];
+
+  const ITEMS = SECTIONS.flatMap(s => s.items);          // 13 findings, in report order
+  const choices = ITEMS.map(() => null);                 // selected score per finding
+  const choiceText = ITEMS.map(() => null);              // report text per finding
+  const label = o => Array.isArray(o) ? o[0] : o;        // text on the page
+  const reportText = o => Array.isArray(o) ? o[1] : o;   // text in the report
+  const $ = id => document.getElementById(id);
+
+  $("sections").innerHTML = SECTIONS.map(s => `
+    <section class="card">
+      <h2>${s.title}<small>Score ${s.range}</small></h2>
+      ${s.items.map(it => `
+        <div class="item">
+          <div>
+            <h3>${it.legend}</h3>
+            <div class="opts">
+              ${it.opts.map((o, v) => `
+                <label><input type="radio" name="${it.name}" value="${v}" onclick="myFunction(this.value, this.name)">
+                  <span class="txt">${label(o)}</span><span class="pts">${v}</span></label>`).join("")}
+            </div>
+          </div>
+          <div class="figs">
+            ${it.imgs.map(([src, cap]) => `<figure><img src="/Panda_Protocol/${src}" alt="${cap}"><figcaption>${cap}</figcaption></figure>`).join("")}
+          </div>
+        </div>`).join("")}
+    </section>`).join("");
+
+  function myFunction(severity, finding) {
+    const i = ITEMS.findIndex(it => it.name === finding);
+    choices[i] = severity;
+    choiceText[i] = reportText(ITEMS[i].opts[Number(severity)]);
+    refreshFunction();
+  }
+
+  const sum = (from, to) => choices.slice(from, to).reduce((a, c) => a + Number(c), 0);
+  const anyChosen = (from, to) => choices.slice(from, to).some(c => c !== null);
+
   function refreshFunction() {
+    const wm = sum(0, 6), cgm = sum(6, 9), dgm = sum(9, 11), cb = sum(11, 13), tot = sum(0, 13);
+    $("sWM").textContent = anyChosen(0, 6) ? wm : "–";
+    $("sCGM").textContent = anyChosen(6, 9) ? cgm : "–";
+    $("sDGM").textContent = anyChosen(9, 11) ? dgm : "–";
+    $("sCB").textContent = anyChosen(11, 13) ? cb : "–";
+    $("sTot").textContent = anyChosen(0, 13) ? tot : "–";
+
+    const line = (name, i) => choices[i] === null
+      ? name + ' - not assessed' + "\r\n"
+      : name + ' - ' + choices[i] + " - " + choiceText[i] + "\r\n";
     var resulttext = 'MR Assessment Tool to Define Brain Abnormalities in Very Preterm Infants at Term \r\n';
-    resulttext += '\r\n'+'\r\n'+'Cerebral White Matter Score - Total - ';
-    resulttext += (Number(choices[0])+Number(choices[1])+Number(choices[2])+Number(choices[3])+Number(choices[4])+Number(choices[5]))+'\r\n';
+    resulttext += '\r\n' + '\r\n' + 'Cerebral White Matter Score - Total - ' + wm + '\r\n';
     resulttext += 'Possible Total Score from 0 to 17 \r\n';
-    resulttext += 'Cystic Lesions - ' + choices[0] + " - " + choiceText[0] + "\r\n";
-    resulttext += 'Focal Signal Abnormality - ' + choices[1] + " - " + choiceText[1] + "\r\n";
-    resulttext += 'Myelination Delay - ' + choices[2] + " - " + choiceText[2] + "\r\n";
-    resulttext += 'Thinning of the Corpus Callosum - ' + choices[3] + " - " + choiceText[3] + "\r\n";
-    resulttext += 'Dilated Lateral Ventricles - ' + choices[4] + " - " + choiceText[4] + "\r\n";
-    resulttext += 'Volume Reduction - ' + choices[5] + " - " + choiceText[5] + "\r\n";
+    resulttext += line('Cystic Lesions', 0);
+    resulttext += line('Focal Signal Abnormality', 1);
+    resulttext += line('Myelination Delay', 2);
+    resulttext += line('Thinning of the Corpus Callosum', 3);
+    resulttext += line('Dilated Lateral Ventricles', 4);
+    resulttext += line('Volume Reduction', 5);
     resulttext += '\r\n';
-    resulttext += 'Cortical Gray Matter Score - Total - ';
-    resulttext += (Number(choices[6])+Number(choices[7])+Number(choices[8]))+"\r\n";
+    resulttext += 'Cortical Gray Matter Score - Total - ' + cgm + "\r\n";
     resulttext += 'Possible Total Score from 0 to 9 \r\n';
-    resulttext += 'Signal Abnormality - ' + choices[6] + " - " + choiceText[6] + "\r\n";
-    resulttext += 'Gyral Maturation - ' + choices[7] + " - " + choiceText[7] + "\r\n";
-    resulttext += 'Increased Extracerebral Space - ' + choices[8] + " - " + choiceText[8] + "\r\n";
+    resulttext += line('Signal Abnormality', 6);
+    resulttext += line('Gyral Maturation', 7);
+    resulttext += line('Increased Extracerebral Space', 8);
     resulttext += '\r\n';
-    resulttext += 'Deep Gray Matter Score - Total - ';
-    resulttext += (Number(choices[9])+Number(choices[10]))+"\r\n";
+    resulttext += 'Deep Gray Matter Score - Total - ' + dgm + "\r\n";
     resulttext += 'Possible Total Score from 0 to 7 \r\n';
-    resulttext += 'Signal Abnormality - ' + choices[9] + " - " + choiceText[9] + "\r\n";
-    resulttext += 'Volume Reduction - ' + choices[10] + " - " + choiceText[10] + "\r\n";
+    resulttext += line('Signal Abnormality', 9);
+    resulttext += line('Volume Reduction', 10);
     resulttext += '\r\n';
-    resulttext += 'Cerebellum - Total - ';
-    resulttext += (Number(choices[11])+Number(choices[12]))+"\r\n";
+    resulttext += 'Cerebellum - Total - ' + cb + "\r\n";
     resulttext += 'Possible Total Score from 0 to 7 \r\n';
-    resulttext += 'Signal Abnormality - ' + choices[11] + " - " + choiceText[11] + "\r\n";
-    resulttext += 'Volume Reduction - ' + choices[12] + " - " + choiceText[12] + "\r\n";
+    resulttext += line('Signal Abnormality', 11);
+    resulttext += line('Volume Reduction', 12);
     resulttext += '\r\n';
     resulttext += 'TOTAL SCORE \r\n';
-    resulttext += (Number(choices[0])+Number(choices[1])+Number(choices[2])+Number(choices[3])+Number(choices[4])+Number(choices[5])+Number(choices[6])+Number(choices[7])+Number(choices[8])+Number(choices[9])+Number(choices[10])+Number(choices[11])+Number(choices[12]))+"\r\n";
+    resulttext += tot + "\r\n";
     resulttext += 'Possible Total Score 0 to 40 \r\n';
-    resulttext += '\r\n'+'\r\n';
+    resulttext += '\r\n' + '\r\n';
     resulttext += '1. Kidokoro, H., et al. “New MR Imaging Assessment Tool to Define Brain Abnormalities in Very Preterm Infants at Term.” AJNR. American Journal of Neuroradiology, vol. 34, no. 11, Dec. 2013, pp. 2208–14.';
 
-    document.getElementById('results').innerHTML = resulttext;
+    $("results").value = resulttext;
   }
-  </script>
 
-<textarea id="results">
-</textarea>
-<br>
-<br>
-  <button onclick="refreshFunction()">Refresh text</button>
-  <button onclick="ccFunction()">Copy text</button>
-<div id='endnote'>
-  <br>
-  &copy; Steven Ross 2018
-  <br>
-  <br>
-  Adapted from Kidokoro, H., et al. “New MR Imaging Assessment Tool to Define Brain Abnormalities in Very Preterm Infants at Term.” AJNR. American Journal of Neuroradiology, vol. 34, no. 11, Dec. 2013, pp. 2208–14.
-  <br>
-</div>
+  function ccFunction() {
+    const ta = $("results");
+    const done = () => { $("status").textContent = "Copied"; setTimeout(() => $("status").textContent = "", 1500); };
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    if (ok) { done(); }
+    else if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(ta.value).then(done); }
+  }
+
+  function clearAll() {
+    document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+    choices.fill(null);
+    choiceText.fill(null);
+    ["sWM", "sCGM", "sDGM", "sCB", "sTot"].forEach(id => $(id).textContent = "–");
+    $("results").value = "";
+  }
+</script>
 </body>
 </html>
