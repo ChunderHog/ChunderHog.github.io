@@ -17,7 +17,6 @@ h2 { margin: 0 0 14px; font-size: 1.2rem; }
 .tools a::after { content: "\2192"; color: var(--muted); font-weight: 400; }
 .tools a:hover, .tools a:focus-visible { border-color: var(--accent); outline: none; }
 .tools a:hover::after, .tools a:focus-visible::after { color: var(--accent); }
-.tools a.external::after { content: "\2197"; }
 
 #Disclaimer h2 { font-size: 1rem; }
 #Disclaimer p { color: var(--muted); font-size: .88rem; line-height: 1.55; margin: 0 0 10px; }
