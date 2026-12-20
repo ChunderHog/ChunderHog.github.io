@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Haller index and correction index calculator for pectus excavatum">
+<meta name="keywords" content="pediatric radiology, pectus excavatum, Haller index, correction index, CT, MRI">
+<meta name="author" content="Steven Ross">
+<title>Haller Index and Correction Index</title>
+<style>
+  :root {
+    --bg: #000; --card: #111214; --ink: #f2f2f2; --muted: #9aa3ad;
+    --line: #2c2f34; --accent: #3b82f6; --accent-ink: #fff;
+    --warn: #f5a524; --bad: #f87171; --ok: #4ade80; --field: #1a1c20;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 16px 24px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  header span { color: var(--muted); font-size: .9rem; }
+  main { max-width: 1200px; margin: 24px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: .92rem; line-height: 1.45; }
+  label { display: block; font-weight: 600; margin: 0 0 6px; }
+  label small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  input[type=number] { font: inherit; width: 120px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); font-variant-numeric: tabular-nums; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .pill { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: .85rem; color: var(--muted); }
+  .pill b { display: block; font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pill.ok b { color: var(--ok); } .pill.warn b { color: var(--warn); } .pill.bad b { color: var(--bad); }
+  .measure { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .measure { grid-template-columns: 1fr; } }
+  .measure img { display: block; width: 100%; height: auto; }
+  .pic { border-radius: 8px; overflow: hidden; background: #000; }
+  .pic.crop img { margin-top: -21%; }   /* hides the image's own title and formula */
+  .formula { margin-top: 10px; font-size: .95rem; line-height: 1.5; }
+  .controls { display: flex; flex-direction: column; gap: 14px; }
+  .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+  table.grade { border-collapse: collapse; font-size: .88rem; }
+  table.grade td { padding: 3px 14px 3px 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+  table.grade td:first-child { color: var(--ink); }
+  table.grade tr.on td { color: var(--accent); font-weight: 600; }
+  .note { color: var(--warn); font-size: .88rem; min-height: 1.2em; }
+  textarea { width: 100%; min-height: 120px; font: 14px/1.45 Consolas, "Courier New", monospace; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; background: var(--field); color: var(--ink); }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .btn { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .status { color: var(--ok); font-size: .9rem; }
+  footer { max-width: 1200px; margin: 0 auto 40px; padding: 0 16px; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+  footer ol { padding-left: 20px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Haller Index and Correction Index</h1>
+  <span>Pectus excavatum severity on CT or MRI</span>
+</header>
+
+<main>
+  <section class="card measure">
+    <div>
+      <h2>Haller index</h2>
+      <p class="sub">On the axial slice with the greatest sternal depression: maximum inner transverse diameter of the chest divided by the minimum AP distance from the posterior sternum to the anterior vertebral body.</p>
+      <div class="pic"><img src="images/haller_index.jpg" alt="Haller index: maximum transverse diameter divided by minimum AP distance"></div>
+    </div>
+    <div class="controls">
+      <div class="row">
+        <div><label for="hT">Transverse diameter (mm)<small>maximum, inner chest wall</small></label><input type="number" step="1" min="0" id="hT"></div>
+        <div><label for="hAP">AP distance (mm)<small>minimum, sternum to spine</small></label><input type="number" step="1" min="0" id="hAP"></div>
+      </div>
+      <div class="row">
+        <div class="pill">Haller index<b id="hVal">–</b></div>
+        <div class="pill" id="hPill">Severity<b id="hGrade">–</b></div>
+      </div>
+      <table class="grade" id="hTable">
+        <tr data-k="normal"><td>Normal</td><td>less than 2.0</td></tr>
+        <tr data-k="mild"><td>Mild pectus excavatum</td><td>2.0–3.2</td></tr>
+        <tr data-k="moderate"><td>Moderate pectus excavatum</td><td>more than 3.2 to 3.5</td></tr>
+        <tr data-k="severe"><td>Severe pectus excavatum</td><td>more than 3.5</td></tr>
+        <tr><td>Surgical repair considered</td><td>3.25 or more</td></tr>
+      </table>
+      <div class="note" id="hNote"></div>
+      <textarea id="hText" spellcheck="false"></textarea>
+      <div class="actions">
+        <button class="btn primary" onclick="copyText('h')">Copy text</button>
+        <span class="status" id="hStatus"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card measure">
+    <div>
+      <h2>Correction index</h2>
+      <p class="sub">On the same slice, draw a horizontal line along the anterior vertebral body. A is the maximum distance from this line to the inner surface of the most anterior chest wall (the corrected sternal line); B is the minimum distance from this line to the posterior sternum.</p>
+      <div class="pic crop"><img src="images/correction_index.jpg" alt="Correction index: A from anterior vertebral line to corrected sternal line, B from anterior vertebral line to posterior sternum"></div>
+      <div class="formula"><span style="color:#a3e635;font-weight:700">A</span> = green line &nbsp; <span style="color:#f472b6;font-weight:700">B</span> = pink line<br>Correction index = (A &minus; B) / A &times; 100%</div>
+    </div>
+    <div class="controls">
+      <div class="row">
+        <div><label for="cA">A (mm)<small>maximum, spine to anterior chest wall</small></label><input type="number" step="1" min="0" id="cA"></div>
+        <div><label for="cB">B (mm)<small>minimum, spine to posterior sternum</small></label><input type="number" step="1" min="0" id="cB"></div>
+      </div>
+      <div class="row">
+        <div class="pill">Correction index<b id="cVal">–</b></div>
+        <div class="pill" id="cPill">Assessment<b id="cGrade">–</b></div>
+      </div>
+      <table class="grade" id="cTable">
+        <tr><td>Normal controls</td><td>mean 0.9%</td></tr>
+        <tr><td>Pectus excavatum patients</td><td>mean 31.8%</td></tr>
+        <tr data-k="repair"><td>Operative repair recommended</td><td>28% or more</td></tr>
+      </table>
+      <div class="note" id="cNote"></div>
+      <textarea id="cText" spellcheck="false"></textarea>
+      <div class="actions">
+        <button class="btn primary" onclick="copyText('c')">Copy text</button>
+        <span class="status" id="cStatus"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  &copy; Steven Ross 2026<br><br>
+  Haller index grades are those listed by Radiopaedia, from Daunt et al. [1]; surgical repair is considered at 3.25 or more [2]. Haller index values are lower in children under 2 years [1]. The correction index is from St Peter et al. [3]; Poston et al. recommend operative repair at 28% or more, which corresponds to a Haller index of 3.25 [4]. Indices are graded after rounding as displayed.
+  <ol>
+    <li>Daunt SW, Cohen JH, Miller SF. Age-related normal ranges for the Haller index in children. Pediatr Radiol. 2004;34(4):326-30.</li>
+    <li>Haller JA Jr, Kramer SS, Lietman SA. Use of CT scans in selection of patients for pectus excavatum surgery: a preliminary report. J Pediatr Surg. 1987;22(10):904-6.</li>
+    <li>St Peter SD, Juang D, Garey CL, et al. A novel measure for pectus excavatum: the correction index. J Pediatr Surg. 2011;46(12):2270-3.</li>
+    <li>Poston PM, Patel SS, Rajput M, et al. The correction index: setting the standard for recommending operative repair of pectus excavatum. Ann Thorac Surg. 2014;97(4):1176-9.</li>
+    <li>Radiopaedia.org: <a href="https://radiopaedia.org/articles/haller-index">Haller index</a>; <a href="https://radiopaedia.org/articles/pectus-excavatum">Pectus excavatum</a>.</li>
+  </ol>
+</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function num(id) {
+    const v = parseFloat($(id).value);
+    return isNaN(v) || v <= 0 ? null : v;
+  }
+
+  function mark(tableId, key) {
+    [...$(tableId).rows].forEach(r => r.classList.toggle("on", !!key && r.dataset.k === key));
+  }
+
+  function setPill(id, cls, text) {
+    $(id + "Pill").className = "pill" + (cls ? " " + cls : "");
+    $(id + "Grade").textContent = text;
+  }
+
+  function updateHaller() {
+    const t = num("hT"), ap = num("hAP");
+    $("hNote").textContent = "";
+    $("hVal").textContent = "–";
+    setPill("h", "", "–");
+    mark("hTable", null);
+    if (t === null || ap === null) { $("hText").value = ""; return; }
+    const hi = Math.round(t / ap * 100) / 100;
+    const shown = hi.toFixed(2);
+    $("hVal").textContent = shown;
+    if (ap >= t) $("hNote").textContent = "The AP distance is longer than the transverse diameter; check the measurements.";
+    let key, cls, label, sentence;
+    if (hi < 2.0) {
+      key = "normal"; cls = "ok"; label = "Normal";
+      sentence = "within the normal range (less than 2.0)";
+    } else if (hi <= 3.2) {
+      key = "mild"; cls = "warn"; label = "Mild";
+      sentence = "in the range of mild pectus excavatum (2.0–3.2)";
+    } else if (hi <= 3.5) {
+      key = "moderate"; cls = "bad"; label = "Moderate";
+      sentence = "in the range of moderate pectus excavatum (3.2–3.5)";
+    } else {
+      key = "severe"; cls = "bad"; label = "Severe";
+      sentence = "in the range of severe pectus excavatum (greater than 3.5)";
+    }
+    mark("hTable", key);
+    setPill("h", cls, label);
+    const surg = hi >= 3.25
+      ? " This meets the commonly used threshold for surgical repair (3.25 or greater)."
+      : "";
+    $("hText").value = "The Haller index is " + shown + " (transverse diameter " + fmt(t) + " mm / AP distance " + fmt(ap) + " mm), " + sentence + "." + surg;
+  }
+
+  function updateCorrection() {
+    const a = num("cA"), b = num("cB");
+    $("cNote").textContent = "";
+    $("cVal").textContent = "–";
+    setPill("c", "", "–");
+    mark("cTable", null);
+    if (a === null || b === null) { $("cText").value = ""; return; }
+    if (b > a) {
+      $("cNote").textContent = "B is longer than A; A should be the maximum distance and B the minimum. Check the measurements.";
+      $("cText").value = "";
+      return;
+    }
+    const ci = Math.round((a - b) / a * 1000) / 10;
+    const shown = ci.toFixed(1) + "%";
+    $("cVal").textContent = shown;
+    const base = "The correction index is " + shown + " (A " + fmt(a) + " mm, B " + fmt(b) + " mm), ";
+    if (ci >= 28) {
+      mark("cTable", "repair");
+      setPill("c", "bad", "Meets repair threshold");
+      $("cText").value = base + "indicating that " + shown + " of the chest depth is depressed. This meets the threshold for recommending operative repair (28% or greater), corresponding to a Haller index of 3.25 or greater.";
+    } else if (ci === 0) {
+      setPill("c", "ok", "No depression");
+      $("cText").value = base + "indicating no sternal depression.";
+    } else {
+      setPill("c", "warn", "Below repair threshold");
+      $("cText").value = base + "indicating that " + shown + " of the chest depth is depressed. This is below the threshold for recommending operative repair (28% or greater).";
+    }
+  }
+
+  function fmt(v) { return Math.round(v * 10) / 10; }
+
+  function copyText(id) {
+    const ta = $(id + "Text"), st = $(id + "Status");
+    const done = () => { st.textContent = "Copied"; setTimeout(() => st.textContent = "", 1500); };
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    if (ok) { done(); return; }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ta.value).then(done);
+  }
+
+  ["hT", "hAP"].forEach(id => $(id).addEventListener("input", updateHaller));
+  ["cA", "cB"].forEach(id => $(id).addEventListener("input", updateCorrection));
+  updateHaller();
+  updateCorrection();
+</script>
+<p class="home-link" style="max-width:1200px;margin:0 auto 40px;padding:0 16px;font-size:.95rem;"><a href="/index.htm" style="color:#3b82f6;font-weight:600;text-decoration:none;">&larr; Back to all calculators</a></p>
+</body>
+</html>
