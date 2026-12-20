@@ -76,8 +76,8 @@
         <div class="pill" id="hPill">Severity<b id="hGrade">–</b></div>
       </div>
       <table class="grade" id="hTable">
-        <tr data-k="normal"><td>Normal</td><td>less than 2.0</td></tr>
-        <tr data-k="mild"><td>Mild pectus excavatum</td><td>2.0–3.2</td></tr>
+        <tr data-k="normal"><td>Normal</td><td>less than 2.5</td></tr>
+        <tr data-k="mild"><td>Mild pectus excavatum</td><td>2.5–3.2</td></tr>
         <tr data-k="moderate"><td>Moderate pectus excavatum</td><td>more than 3.2 to 3.5</td></tr>
         <tr data-k="severe"><td>Severe pectus excavatum</td><td>more than 3.5</td></tr>
         <tr><td>Surgical repair considered</td><td>3.25 or more</td></tr>
@@ -124,7 +124,7 @@
 
 <footer>
   &copy; Steven Ross 2026<br><br>
-  Haller index grades are those listed by Radiopaedia, from Daunt et al. [1]; surgical repair is considered at 3.25 or more [2]. Haller index values are lower in children under 2 years [1]. The correction index is from St Peter et al. [3]; Poston et al. recommend operative repair at 28% or more, which corresponds to a Haller index of 3.25 [4]. Indices are graded after rounding as displayed.
+  Haller index grades: normal is less than 2.5 [5]; the mild, moderate and severe ranges above that are those listed by Radiopaedia, from Daunt et al. [1]. Surgical repair is considered at 3.25 or more [2]. Haller index values are lower in children under 2 years [1]. The correction index is from St Peter et al. [3]; Poston et al. recommend operative repair at 28% or more, which corresponds to a Haller index of 3.25 [4]. Indices are graded after rounding as displayed.
   <ol>
     <li>Daunt SW, Cohen JH, Miller SF. Age-related normal ranges for the Haller index in children. Pediatr Radiol. 2004;34(4):326-30.</li>
     <li>Haller JA Jr, Kramer SS, Lietman SA. Use of CT scans in selection of patients for pectus excavatum surgery: a preliminary report. J Pediatr Surg. 1987;22(10):904-6.</li>
@@ -132,6 +132,7 @@
     <li>Poston PM, Patel SS, Rajput M, et al. The correction index: setting the standard for recommending operative repair of pectus excavatum. Ann Thorac Surg. 2014;97(4):1176-9.</li>
     <li>Radiopaedia.org: <a href="https://radiopaedia.org/articles/haller-index">Haller index</a>; <a href="https://radiopaedia.org/articles/pectus-excavatum">Pectus excavatum</a>.</li>
   </ol>
+  Figures courtesy of Radiopaedia.org (<a href="https://radiopaedia.org/articles/haller-index">Haller index</a>; <a href="https://radiopaedia.org/articles/pectus-excavatum">Pectus excavatum</a>).
 </footer>
 
 <script>
@@ -163,12 +164,12 @@
     $("hVal").textContent = shown;
     if (ap >= t) $("hNote").textContent = "The AP distance is longer than the transverse diameter; check the measurements.";
     let key, cls, label, sentence;
-    if (hi < 2.0) {
+    if (hi < 2.5) {
       key = "normal"; cls = "ok"; label = "Normal";
-      sentence = "within the normal range (less than 2.0)";
+      sentence = "within the normal range (less than 2.5)";
     } else if (hi <= 3.2) {
       key = "mild"; cls = "warn"; label = "Mild";
-      sentence = "in the range of mild pectus excavatum (2.0–3.2)";
+      sentence = "in the range of mild pectus excavatum (2.5–3.2)";
     } else if (hi <= 3.5) {
       key = "moderate"; cls = "bad"; label = "Moderate";
       sentence = "in the range of moderate pectus excavatum (3.2–3.5)";
