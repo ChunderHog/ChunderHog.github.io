@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Femoral neck version, femoral neck torsion and tibial torsion - normal values and report text">
+<meta name="keywords" content="pediatric radiology, femoral anteversion, femoral version, femoral torsion, tibial torsion, CT, MRI">
+<meta name="author" content="Steven Ross">
+<title>Femoral Version and Tibial Torsion</title>
+<style>
+  :root {
+    --bg: #000; --card: #111214; --ink: #f2f2f2; --muted: #9aa3ad;
+    --line: #2c2f34; --accent: #3b82f6; --accent-ink: #fff;
+    --warn: #f5a524; --bad: #f87171; --ok: #4ade80; --field: #1a1c20;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 16px 24px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  header span { color: var(--muted); font-size: .9rem; }
+  main { max-width: 1400px; margin: 24px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: .92rem; line-height: 1.45; }
+  label { display: block; font-weight: 600; margin: 0 0 6px; }
+  input[type=number] { font: inherit; width: 110px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); font-variant-numeric: tabular-nums; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .pill { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: .85rem; color: var(--muted); }
+  .pill b { display: block; font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pill.ok b { color: var(--ok); } .pill.warn b { color: var(--warn); } .pill.bad b { color: var(--bad); }
+  .measure { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
+  @media (max-width: 1000px) { .measure { grid-template-columns: 1fr; } }
+  .measure img { display: block; width: 100%; height: auto; border-radius: 8px; background: #000; }
+  .controls { display: flex; flex-direction: column; gap: 14px; }
+  .normal { background: var(--field); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 12px 14px; line-height: 1.5; font-size: .92rem; }
+  .normal .big { display: block; font-size: 1.35rem; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .normal .src { color: var(--muted); font-size: .85rem; }
+  .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .hint { color: var(--muted); font-size: .85rem; line-height: 1.45; margin: 0; }
+  textarea { width: 100%; min-height: 200px; font: 14px/1.45 Consolas, "Courier New", monospace; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; background: var(--field); color: var(--ink); }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .btn { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .status { color: var(--ok); font-size: .9rem; }
+  footer { max-width: 1400px; margin: 0 auto 40px; padding: 0 16px; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+  footer ol { padding-left: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Femoral Version and Tibial Torsion</h1>
+  <span>Femoral neck version, femoral neck torsion and tibial torsion on CT or MRI, with normal values</span>
+</header>
+
+<main>
+  <div id="cards"></div>
+</main>
+
+<footer>
+  &copy; Steven Ross 2026<br><br>
+  Enter anteversion and external torsion as positive numbers, and retroversion and internal torsion as negative numbers. Values on a limit count as normal. Normal values depend on the imaging method and reference axes used.
+  <ol>
+    <li>Hetsroni I, Dela Torre K, Duke G, Lyman S, Kelly BT. Sex differences of hip morphology in young adults with hip pain and labral tears. Arthroscopy. 2013;29(1):54-63.</li>
+    <li>Mesgarzadeh M, Revesz G, Bonakdarpour A. Femoral neck torsion angle measurement by computed tomography. J Comput Assist Tomogr. 1987;11(5):799-803.</li>
+    <li>Fabry G, MacEwen GD, Shands AR Jr. Torsion of the femur. A follow-up study in normal and abnormal conditions. J Bone Joint Surg Am. 1973;55(8):1726-38.</li>
+    <li>Kristiansen LP, Gunderson RB, Steen H, Reikerås O. The normal development of tibial torsion. Skeletal Radiol. 2001;30(9):519-22.</li>
+    <li>Luijkx T, et al. Femoral anteversion. Radiopaedia.org. <a href="https://radiopaedia.org/articles/femoral-anteversion" style="color:var(--accent)">radiopaedia.org/articles/femoral-anteversion</a>; Tibial torsion. <a href="https://radiopaedia.org/articles/tibial-torsion" style="color:var(--accent)">radiopaedia.org/articles/tibial-torsion</a></li>
+  </ol>
+</footer>
+
+<script>
+  // low/high: limits of normal in degrees (positive = anteversion / external torsion).
+  const MEASURES = [
+    { id: "version", name: "Femoral neck version", img: "images/femoral_neck_version.jpg",
+      how: "Angle between the long axis of the femoral neck and the pelvic horizontal (interischial line), on the axial slice through the femoral neck.",
+      low: 5, high: 25, pos: "anteversion", neg: "retroversion",
+      normal: "5–25° of anteversion", src: "Hetsroni et al., Arthroscopy 2013 [1]",
+      extra: "Adult range." },
+    { id: "torsion", name: "Femoral neck torsion", img: "images/femoral_neck_torsion.jpg",
+      how: "Angle between the long axis of the femoral neck (A, hip level) and the posterior condylar axis of the distal femur (B, knee level). Add the two angles if they open in opposite directions; subtract them if they open in the same direction.",
+      low: 10, high: 20, pos: "antetorsion", neg: "retrotorsion",
+      normal: "10–20° of antetorsion", src: "Mesgarzadeh et al., J Comput Assist Tomogr 1987 [2]",
+      extra: "Adult range. Femoral anteversion averages 30–40° at birth and decreases to 8–14° in adults [3], so higher values can be normal in young children." },
+    { id: "tibia", name: "Tibial torsion", img: "images/tibial_torsion.jpg",
+      how: "Angle between a proximal axis (posterior tibial plateau or posterior femoral condyles) and the transmalleolar axis through the centres of the medial and lateral malleoli.",
+      low: 18, high: 47, pos: "external torsion", neg: "internal torsion", asym: 15,
+      normal: "18–47° of external torsion", src: "Kristiansen et al., Skeletal Radiol 2001 [4]",
+      extra: "Adult range (mean 38°). At age 4 the mean is 28° (range 20–37°); torsion increases about 1° a year until age 10, then about 4° more until maturity [4]. A side-to-side difference of more than 15° is abnormal [5]." }
+  ];
+
+  const $ = id => document.getElementById(id);
+
+  $("cards").innerHTML = MEASURES.map(m => `
+    <section class="card measure" style="margin-bottom:20px">
+      <div>
+        <h2>${m.name}</h2>
+        <p class="sub">${m.how}</p>
+        <img src="${m.img}" alt="${m.name} measurement on axial images">
+      </div>
+      <div class="controls">
+        <div class="normal">
+          Normal
+          <span class="big">${m.normal}</span>
+          <span class="src">${m.src}</span>
+        </div>
+        <p class="hint">${m.extra}</p>
+        <div class="row">
+          <div><label for="${m.id}R">Right (°)</label><input type="number" step="1" id="${m.id}R"></div>
+          <div><label for="${m.id}L">Left (°)</label><input type="number" step="1" id="${m.id}L"></div>
+        </div>
+        <div class="row">
+          <div class="pill" id="${m.id}RPill">Right<b id="${m.id}RGrade">–</b></div>
+          <div class="pill" id="${m.id}LPill">Left<b id="${m.id}LGrade">–</b></div>
+          ${m.asym ? `<div class="pill" id="${m.id}DPill">Side difference<b id="${m.id}DGrade">–</b></div>` : ""}
+        </div>
+        <textarea id="${m.id}Text" spellcheck="false"></textarea>
+        <div class="actions">
+          <button class="btn primary" onclick="copyText('${m.id}')">Copy text</button>
+          <span class="status" id="${m.id}Status"></span>
+        </div>
+      </div>
+    </section>`).join("");
+
+  function readDeg(id) {
+    const v = parseFloat($(id).value);
+    return isNaN(v) ? null : Math.round(v);
+  }
+
+  function describe(m, v) {
+    if (v > 0) return v + "° of " + m.pos;
+    if (v < 0) return (-v) + "° of " + m.neg;
+    return "0°";
+  }
+
+  // Returns {grade, cls, sentence} for one side.
+  function assess(m, side, v) {
+    const subject = "The " + side.toLowerCase() + " " + m.name.toLowerCase();
+    const range = "(normal " + m.normal + ")";
+    if (v > m.high) return { grade: "Increased", cls: "bad",
+      sentence: subject + " measures " + describe(m, v) + ", which is increased " + range + "." };
+    if (v < m.low) {
+      const word = v < 0 ? "abnormal" : "decreased";
+      return { grade: v < 0 ? cap(m.neg) : "Decreased", cls: "warn",
+        sentence: subject + " measures " + describe(m, v) + ", which is " + word + " " + range + "." };
+    }
+    return { grade: "Normal", cls: "ok",
+      sentence: subject + " measures " + describe(m, v) + ", which is within normal limits " + range + "." };
+  }
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function update(m) {
+    const lines = [];
+    const vals = {};
+    [["R", "Right"], ["L", "Left"]].forEach(([k, side]) => {
+      const pill = $(m.id + k + "Pill"), grade = $(m.id + k + "Grade");
+      pill.className = "pill";
+      grade.textContent = "–";
+      const v = readDeg(m.id + k);
+      vals[k] = v;
+      if (v === null) return;
+      const a = assess(m, side, v);
+      pill.classList.add(a.cls);
+      grade.textContent = a.grade;
+      lines.push(a.sentence);
+    });
+    if (m.asym) {
+      const pill = $(m.id + "DPill"), grade = $(m.id + "DGrade");
+      pill.className = "pill";
+      grade.textContent = "–";
+      if (vals.R !== null && vals.L !== null) {
+        const d = Math.abs(vals.R - vals.L);
+        grade.textContent = d + "°";
+        if (d > m.asym) {
+          pill.classList.add("bad");
+          lines.push("The side-to-side difference is " + d + "°, which is abnormal (greater than " + m.asym + "°).");
+        } else {
+          pill.classList.add("ok");
+          lines.push("The side-to-side difference is " + d + "°, which is within normal limits (" + m.asym + "° or less).");
+        }
+      }
+    }
+    $(m.id + "Text").value = lines.join("\n");
+  }
+
+  function copyText(id) {
+    const ta = $(id + "Text"), st = $(id + "Status");
+    const done = () => { st.textContent = "Copied"; setTimeout(() => st.textContent = "", 1500); };
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    if (ok) { done(); return; }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ta.value).then(done);
+  }
+
+  MEASURES.forEach(m => {
+    $(m.id + "R").addEventListener("input", () => update(m));
+    $(m.id + "L").addEventListener("input", () => update(m));
+    update(m);
+  });
+</script>
+<p class="home-link" style="max-width:1400px;margin:0 auto 40px;padding:0 16px;font-size:.95rem;"><a href="/index.htm" style="color:#3b82f6;font-weight:600;text-decoration:none;">&larr; Back to all calculators</a></p>
+</body>
+</html>
